@@ -1767,21 +1767,21 @@ var _M0FP270717lee7moonav135av1__partition__symbol__from__indexN6constrS7518 = 7
 var _M0FP270717lee7moonav135av1__partition__symbol__from__indexN6constrS7519 = 8;
 var _M0FP270717lee7moonav135av1__partition__symbol__from__indexN6constrS7520 = 9;
 var _M0FP270717lee7moonav126av1__frame__plane__divisorN5tupleS9529 = { _0: 1, _1: 1 };
-var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12018 = { _0: 0, _1: 0 };
-var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12019 = { _0: 1, _1: 0 };
-var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12020 = { _0: 4, _1: 0 };
-var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12021 = { _0: 5, _1: 0 };
-var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12022 = { _0: 6, _1: 0 };
-var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12023 = { _0: 7, _1: 0 };
-var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12024 = { _0: 8, _1: 0 };
-var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12025 = { _0: 9, _1: 0 };
-var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12026 = { _0: 12, _1: 0 };
-var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12027 = { _0: 13, _1: 0 };
-var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12028 = { _0: 14, _1: 0 };
-var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12029 = { _0: 15, _1: 0 };
-var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12030 = { _0: 19, _1: 0 };
-var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12031 = { _0: 21, _1: 0 };
-var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12032 = { _0: 22, _1: 0 };
+var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12024 = { _0: 0, _1: 0 };
+var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12025 = { _0: 1, _1: 0 };
+var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12026 = { _0: 4, _1: 0 };
+var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12027 = { _0: 5, _1: 0 };
+var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12028 = { _0: 6, _1: 0 };
+var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12029 = { _0: 7, _1: 0 };
+var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12030 = { _0: 8, _1: 0 };
+var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12031 = { _0: 9, _1: 0 };
+var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12032 = { _0: 12, _1: 0 };
+var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12033 = { _0: 13, _1: 0 };
+var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12034 = { _0: 14, _1: 0 };
+var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12035 = { _0: 15, _1: 0 };
+var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12036 = { _0: 19, _1: 0 };
+var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12037 = { _0: 21, _1: 0 };
+var _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12038 = { _0: 22, _1: 0 };
 var _M0FP270717lee7moonav117av1__intra__stateN6recordS7207 = new _M0TP270717lee7moonav114Av1QuantDeltas(0, 0, 0, 0, 0);
 var _M0FP270717lee7moonav138av1__loop__filter__edge__level_2einnerN6constrS7805 = 0;
 var _M0FP270717lee7moonav138av1__loop__filter__edge__level_2einnerN6constrS7806 = 0;
@@ -37296,6 +37296,69 @@ function _M0MP270717lee10pixelforge5Image4copy(self) {
 function _M0MP270717lee10pixelforge5Image12pixel__count(self) {
   return _M0FP270717lee10pixelforge20checked__buffer__len(self.width, self.height) / 4 | 0;
 }
+function _M0MP270717lee10pixelforge5Image16flip__horizontal(self) {
+  const out = _M0MP270717lee10pixelforge5Image3new(self.width, self.height);
+  const _bind = self.height;
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < _bind) {
+      const row = Math.imul(Math.imul(y, self.width) | 0, 4) | 0;
+      const _bind$2 = self.width;
+      let _tmp$2 = 0;
+      while (true) {
+        const x = _tmp$2;
+        if (x < _bind$2) {
+          const src = row + (Math.imul((self.width - 1 | 0) - x | 0, 4) | 0) | 0;
+          const dst = row + (Math.imul(x, 4) | 0) | 0;
+          const _tmp$3 = out.data;
+          const _tmp$4 = self.data;
+          if (dst >>> 0 < _tmp$3.length) {
+            _tmp$3[dst] = src >>> 0 < _tmp$4.length ? _tmp$4[src] : $oob();
+          } else {
+            $oob();
+          }
+          const _tmp$5 = out.data;
+          const _tmp$6 = dst + 1 | 0;
+          const _tmp$7 = self.data;
+          const _tmp$8 = src + 1 | 0;
+          if (_tmp$6 >>> 0 < _tmp$5.length) {
+            _tmp$5[_tmp$6] = _tmp$8 >>> 0 < _tmp$7.length ? _tmp$7[_tmp$8] : $oob();
+          } else {
+            $oob();
+          }
+          const _tmp$9 = out.data;
+          const _tmp$10 = dst + 2 | 0;
+          const _tmp$11 = self.data;
+          const _tmp$12 = src + 2 | 0;
+          if (_tmp$10 >>> 0 < _tmp$9.length) {
+            _tmp$9[_tmp$10] = _tmp$12 >>> 0 < _tmp$11.length ? _tmp$11[_tmp$12] : $oob();
+          } else {
+            $oob();
+          }
+          const _tmp$13 = out.data;
+          const _tmp$14 = dst + 3 | 0;
+          const _tmp$15 = self.data;
+          const _tmp$16 = src + 3 | 0;
+          if (_tmp$14 >>> 0 < _tmp$13.length) {
+            _tmp$13[_tmp$14] = _tmp$16 >>> 0 < _tmp$15.length ? _tmp$15[_tmp$16] : $oob();
+          } else {
+            $oob();
+          }
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
 function _M0MP270717lee10pixelforge5Image27flip__horizontal__in__place(self) {
   _M0MP270717lee10pixelforge5Image12pixel__count(self);
   const _bind = self.height;
@@ -37396,8 +37459,42 @@ function _M0MP270717lee10pixelforge5Image27flip__horizontal__in__place(self) {
   }
   return self;
 }
-function _M0MP270717lee10pixelforge5Image16flip__horizontal(self) {
-  return _M0MP270717lee10pixelforge5Image27flip__horizontal__in__place(_M0MP270717lee10pixelforge5Image4copy(self));
+function _M0MP270717lee10pixelforge5Image14flip__vertical(self) {
+  const out = _M0MP270717lee10pixelforge5Image3new(self.width, self.height);
+  const row_bytes = Math.imul(self.width, 4) | 0;
+  const _bind = self.height;
+  let _tmp = 0;
+  while (true) {
+    const y = _tmp;
+    if (y < _bind) {
+      const src = Math.imul((self.height - 1 | 0) - y | 0, row_bytes) | 0;
+      const dst = Math.imul(y, row_bytes) | 0;
+      let _tmp$2 = 0;
+      while (true) {
+        const i = _tmp$2;
+        if (i < row_bytes) {
+          const _tmp$3 = out.data;
+          const _tmp$4 = dst + i | 0;
+          const _tmp$5 = self.data;
+          const _tmp$6 = src + i | 0;
+          if (_tmp$4 >>> 0 < _tmp$3.length) {
+            _tmp$3[_tmp$4] = _tmp$6 >>> 0 < _tmp$5.length ? _tmp$5[_tmp$6] : $oob();
+          } else {
+            $oob();
+          }
+          _tmp$2 = i + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
 }
 function _M0MP270717lee10pixelforge5Image25flip__vertical__in__place(self) {
   _M0MP270717lee10pixelforge5Image12pixel__count(self);
@@ -37500,9 +37597,6 @@ function _M0MP270717lee10pixelforge5Image25flip__vertical__in__place(self) {
   }
   return self;
 }
-function _M0MP270717lee10pixelforge5Image14flip__vertical(self) {
-  return _M0MP270717lee10pixelforge5Image25flip__vertical__in__place(_M0MP270717lee10pixelforge5Image4copy(self));
-}
 function _M0FP270717lee10pixelforge7adler32(data, from, to) {
   let a = 1;
   let b = 0;
@@ -37524,53 +37618,6 @@ function _M0FP270717lee10pixelforge7adler32(data, from, to) {
     }
   }
   return b << 16 | a;
-}
-function _M0MP270717lee10pixelforge5Image19map__rgb__in__place(self, transform) {
-  const n = _M0MP270717lee10pixelforge5Image12pixel__count(self);
-  let _tmp = 0;
-  while (true) {
-    const p = _tmp;
-    if (p < n) {
-      const base = Math.imul(p, 4) | 0;
-      const _tmp$2 = self.data;
-      const r = base >>> 0 < _tmp$2.length ? _tmp$2[base] : $oob();
-      const _tmp$3 = self.data;
-      const _tmp$4 = base + 1 | 0;
-      const g = _tmp$4 >>> 0 < _tmp$3.length ? _tmp$3[_tmp$4] : $oob();
-      const _tmp$5 = self.data;
-      const _tmp$6 = base + 2 | 0;
-      const b = _tmp$6 >>> 0 < _tmp$5.length ? _tmp$5[_tmp$6] : $oob();
-      const _bind = transform(r, g, b);
-      const _nr = _bind._0;
-      const _ng = _bind._1;
-      const _nb = _bind._2;
-      const _tmp$7 = self.data;
-      if (base >>> 0 < _tmp$7.length) {
-        _tmp$7[base] = _nr < 0 ? 0 : _nr > 255 ? 255 : _nr & 255;
-      } else {
-        $oob();
-      }
-      const _tmp$8 = self.data;
-      const _tmp$9 = base + 1 | 0;
-      if (_tmp$9 >>> 0 < _tmp$8.length) {
-        _tmp$8[_tmp$9] = _ng < 0 ? 0 : _ng > 255 ? 255 : _ng & 255;
-      } else {
-        $oob();
-      }
-      const _tmp$10 = self.data;
-      const _tmp$11 = base + 2 | 0;
-      if (_tmp$11 >>> 0 < _tmp$10.length) {
-        _tmp$10[_tmp$11] = _nb < 0 ? 0 : _nb > 255 ? 255 : _nb & 255;
-      } else {
-        $oob();
-      }
-      _tmp = p + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  return self;
 }
 function _M0FP270717lee10pixelforge8push__u8(buf, v) {
   _M0MPC15array5Array4pushGyE(buf, (((v % 256 | 0) + 256 | 0) % 256 | 0) & 255);
@@ -38092,10 +38139,10 @@ function _M0FP270717lee10pixelforge11png__encode(img) {
 function _M0MP270717lee10pixelforge6Filter8dispatch(self) {
   switch (self.$tag) {
     case 0: {
-      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12018;
+      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12024;
     }
     case 1: {
-      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12019;
+      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12025;
     }
     case 2: {
       const _Brightness = self;
@@ -38108,22 +38155,22 @@ function _M0MP270717lee10pixelforge6Filter8dispatch(self) {
       return { _0: 3, _1: _factor };
     }
     case 4: {
-      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12020;
+      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12026;
     }
     case 5: {
-      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12021;
+      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12027;
     }
     case 6: {
-      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12022;
+      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12028;
     }
     case 7: {
-      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12023;
+      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12029;
     }
     case 8: {
-      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12024;
+      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12030;
     }
     case 9: {
-      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12025;
+      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12031;
     }
     case 10: {
       const _Threshold = self;
@@ -38136,16 +38183,16 @@ function _M0MP270717lee10pixelforge6Filter8dispatch(self) {
       return { _0: 11, _1: _block + 0 };
     }
     case 12: {
-      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12026;
+      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12032;
     }
     case 13: {
-      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12027;
+      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12033;
     }
     case 14: {
-      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12028;
+      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12034;
     }
     case 15: {
-      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12029;
+      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12035;
     }
     case 16: {
       const _Posterize = self;
@@ -38163,7 +38210,7 @@ function _M0MP270717lee10pixelforge6Filter8dispatch(self) {
       return { _0: 18, _1: _strength };
     }
     case 19: {
-      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12030;
+      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12036;
     }
     case 20: {
       const _Canny = self;
@@ -38171,12 +38218,62 @@ function _M0MP270717lee10pixelforge6Filter8dispatch(self) {
       return { _0: 20, _1: _high + 0 };
     }
     case 21: {
-      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12031;
+      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12037;
     }
     default: {
-      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12032;
+      return _M0MP270717lee10pixelforge6Filter8dispatchN5tupleS12038;
     }
   }
+}
+function _M0MP270717lee10pixelforge6Filter7rebinds(self) {
+  switch (self.$tag) {
+    case 4: {
+      return true;
+    }
+    case 5: {
+      return true;
+    }
+    case 6: {
+      return true;
+    }
+    case 7: {
+      return true;
+    }
+    case 8: {
+      return true;
+    }
+    case 11: {
+      return true;
+    }
+    case 12: {
+      return true;
+    }
+    case 19: {
+      return true;
+    }
+    case 20: {
+      return true;
+    }
+    default: {
+      return false;
+    }
+  }
+}
+function _M0MP270717lee10pixelforge6Filter25invert__brightness__delta(self, next) {
+  _L: {
+    if (self.$tag === 1) {
+      if (next.$tag === 2) {
+        const _Brightness = next;
+        const _delta = _Brightness._0;
+        return _delta;
+      } else {
+        break _L;
+      }
+    } else {
+      break _L;
+    }
+  }
+  return undefined;
 }
 function _M0MP270717lee10pixelforge8Pipeline3new() {
   return new _M0TP270717lee10pixelforge8Pipeline(new _M0TPB5ArrayGRP270717lee10pixelforge6FilterE([], 0));
@@ -38211,127 +38308,169 @@ function _M0FP270717lee10pixelforge15resolve__filter(filter_id, amount) {
     }
   }
 }
-function _M0MP270717lee10pixelforge6Kernel3new(size, weights, divisor, bias) {
-  if (size <= 0 || (size % 2 | 0) === 0) {
-    $panic("Kernel::new: size must be a positive odd number");
+function _M0MP270717lee10pixelforge5Image4blurN17write__horizontalS12067(_env, dst, y) {
+  const self = _env._1;
+  const ring = _env._0;
+  const row = Math.imul(Math.imul(y, self.width) | 0, 4) | 0;
+  if (self.width === 1) {
+    let _tmp = 0;
+    while (true) {
+      const ch = _tmp;
+      if (ch < 3) {
+        const _tmp$2 = dst + ch | 0;
+        const _tmp$3 = self.data;
+        const _tmp$4 = row + ch | 0;
+        if (_tmp$2 >>> 0 < ring.length) {
+          ring[_tmp$2] = Math.imul(_tmp$4 >>> 0 < _tmp$3.length ? _tmp$3[_tmp$4] : $oob(), 4) | 0;
+        } else {
+          $oob();
+        }
+        _tmp = ch + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    return undefined;
   }
-  if (BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asUintN(64, BigInt(size)) * BigInt.asUintN(64, BigInt(size)))) !== BigInt.asUintN(64, BigInt.asUintN(64, BigInt(weights.len)))) {
-    $panic("Kernel::new: weights length must equal size * size");
-  }
-  if (divisor === 0 || (divisor !== divisor || (divisor > _M0FPB18double__max__value || divisor < _M0FPB18double__min__value || (bias !== bias || (bias > _M0FPB18double__max__value || bias < _M0FPB18double__min__value))))) {
-    $panic("Kernel::new: normalization must be finite and divisor nonzero");
-  }
-  const _bind = weights.len;
-  const _bind$2 = weights.buf;
   let _tmp = 0;
   while (true) {
-    const _ = _tmp;
-    if (_ < _bind) {
-      const weight = _bind$2[_];
-      if (weight !== weight || (weight > _M0FPB18double__max__value || weight < _M0FPB18double__min__value)) {
-        $panic("Kernel::new: weights must be finite");
+    const ch = _tmp;
+    if (ch < 3) {
+      const _tmp$2 = self.data;
+      const _tmp$3 = row + ch | 0;
+      const first = _tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob();
+      const _tmp$4 = self.data;
+      const _tmp$5 = (row + 4 | 0) + ch | 0;
+      const second = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+      const _tmp$6 = dst + ch | 0;
+      if (_tmp$6 >>> 0 < ring.length) {
+        ring[_tmp$6] = (Math.imul(first, 3) | 0) + second | 0;
+      } else {
+        $oob();
       }
-      _tmp = _ + 1 | 0;
+      if (self.width > 2) {
+        const _tmp$7 = self.data;
+        const _tmp$8 = (row + 8 | 0) + ch | 0;
+        const third = _tmp$8 >>> 0 < _tmp$7.length ? _tmp$7[_tmp$8] : $oob();
+        let sum = (first + (Math.imul(second, 2) | 0) | 0) + third | 0;
+        const _tmp$9 = (dst + 3 | 0) + ch | 0;
+        if (_tmp$9 >>> 0 < ring.length) {
+          ring[_tmp$9] = sum;
+        } else {
+          $oob();
+        }
+        const _bind = self.width - 1 | 0;
+        let _tmp$10 = 2;
+        while (true) {
+          const x = _tmp$10;
+          if (x < _bind) {
+            const sample = (row + (Math.imul(x, 4) | 0) | 0) + ch | 0;
+            const _tmp$11 = sum;
+            const _tmp$12 = self.data;
+            const _tmp$13 = sample + 4 | 0;
+            const _tmp$14 = _tmp$11 + (_tmp$13 >>> 0 < _tmp$12.length ? _tmp$12[_tmp$13] : $oob()) | 0;
+            const _tmp$15 = self.data;
+            const _tmp$16 = _tmp$14 + (sample >>> 0 < _tmp$15.length ? _tmp$15[sample] : $oob()) | 0;
+            const _tmp$17 = self.data;
+            const _tmp$18 = sample - 8 | 0;
+            const _tmp$19 = _tmp$16 - (_tmp$18 >>> 0 < _tmp$17.length ? _tmp$17[_tmp$18] : $oob()) | 0;
+            const _tmp$20 = self.data;
+            const _tmp$21 = sample - 4 | 0;
+            sum = _tmp$19 - (_tmp$21 >>> 0 < _tmp$20.length ? _tmp$20[_tmp$21] : $oob()) | 0;
+            const _tmp$22 = (dst + (Math.imul(x, 3) | 0) | 0) + ch | 0;
+            if (_tmp$22 >>> 0 < ring.length) {
+              ring[_tmp$22] = sum;
+            } else {
+              $oob();
+            }
+            _tmp$10 = x + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+      }
+      const last = (row + (Math.imul(self.width - 1 | 0, 4) | 0) | 0) + ch | 0;
+      const _tmp$7 = (dst + (Math.imul(self.width - 1 | 0, 3) | 0) | 0) + ch | 0;
+      const _tmp$8 = self.data;
+      const _tmp$9 = last - 4 | 0;
+      const _tmp$10 = _tmp$9 >>> 0 < _tmp$8.length ? _tmp$8[_tmp$9] : $oob();
+      const _tmp$11 = self.data;
+      if (_tmp$7 >>> 0 < ring.length) {
+        ring[_tmp$7] = _tmp$10 + (Math.imul(last >>> 0 < _tmp$11.length ? _tmp$11[last] : $oob(), 3) | 0) | 0;
+      } else {
+        $oob();
+      }
+      _tmp = ch + 1 | 0;
       continue;
     } else {
-      break;
+      return;
     }
   }
-  return new _M0TP270717lee10pixelforge6Kernel(size, weights, divisor, bias);
 }
-function _M0MP270717lee10pixelforge5Image8convolve(self, kernel) {
-  _M0MP270717lee10pixelforge6Kernel3new(kernel.size, kernel.weights, kernel.divisor, kernel.bias);
+function _M0MP270717lee10pixelforge5Image4blur(self) {
   const out = _M0MP270717lee10pixelforge5Image3new(self.width, self.height);
-  const radius = kernel.size / 2 | 0;
+  if (self.width === 0 || self.height === 0) {
+    return out;
+  }
+  const row_ints = Math.imul(self.width, 3) | 0;
+  const ring = $make_array_len_and_init(Math.imul(3, row_ints) | 0, 0);
+  const _env = { _0: ring, _1: self };
+  _M0MP270717lee10pixelforge5Image4blurN17write__horizontalS12067(_env, 0, 0);
+  if (self.height > 1) {
+    _M0MP270717lee10pixelforge5Image4blurN17write__horizontalS12067(_env, row_ints, 1);
+  }
   const _bind = self.height;
   let _tmp = 0;
   while (true) {
     const y = _tmp;
     if (y < _bind) {
+      if (y > 0 && (y + 1 | 0) < self.height) {
+        _M0MP270717lee10pixelforge5Image4blurN17write__horizontalS12067(_env, Math.imul((y + 1 | 0) % 3 | 0, row_ints) | 0, y + 1 | 0);
+      }
+      const above_y = y === 0 ? 0 : y - 1 | 0;
+      const below_y = (y + 1 | 0) < self.height ? y + 1 | 0 : y;
+      const above = Math.imul(above_y % 3 | 0, row_ints) | 0;
+      const current = Math.imul(y % 3 | 0, row_ints) | 0;
+      const below = Math.imul(below_y % 3 | 0, row_ints) | 0;
+      const out_row = Math.imul(Math.imul(y, self.width) | 0, 4) | 0;
       const _bind$2 = self.width;
       let _tmp$2 = 0;
       while (true) {
         const x = _tmp$2;
         if (x < _bind$2) {
-          let sum_r = 0;
-          let sum_g = 0;
-          let sum_b = 0;
-          const _bind$3 = kernel.size;
           let _tmp$3 = 0;
           while (true) {
-            const ky = _tmp$3;
-            if (ky < _bind$3) {
-              const _bind$4 = kernel.size;
-              let _tmp$4 = 0;
-              while (true) {
-                const kx = _tmp$4;
-                if (kx < _bind$4) {
-                  const _p = (x + kx | 0) - radius | 0;
-                  const _p$2 = self.width;
-                  const sx = _p < 0 ? 0 : _p >= _p$2 ? _p$2 - 1 | 0 : _p;
-                  const _p$3 = (y + ky | 0) - radius | 0;
-                  const _p$4 = self.height;
-                  const sy = _p$3 < 0 ? 0 : _p$3 >= _p$4 ? _p$4 - 1 | 0 : _p$3;
-                  const _bind$5 = kernel.weights;
-                  const _bind$6 = (Math.imul(ky, kernel.size) | 0) + kx | 0;
-                  if (_bind$6 < 0 || _bind$6 >= _bind$5.len) {
-                    $panic();
-                  }
-                  const w = _bind$5.buf[_bind$6];
-                  const base = Math.imul((Math.imul(sy, self.width) | 0) + sx | 0, 4) | 0;
-                  const _tmp$5 = sum_r;
-                  const _tmp$6 = self.data;
-                  sum_r = _tmp$5 + ((base >>> 0 < _tmp$6.length ? _tmp$6[base] : $oob()) + 0) * w;
-                  const _tmp$7 = sum_g;
-                  const _tmp$8 = self.data;
-                  const _tmp$9 = base + 1 | 0;
-                  sum_g = _tmp$7 + ((_tmp$9 >>> 0 < _tmp$8.length ? _tmp$8[_tmp$9] : $oob()) + 0) * w;
-                  const _tmp$10 = sum_b;
-                  const _tmp$11 = self.data;
-                  const _tmp$12 = base + 2 | 0;
-                  sum_b = _tmp$10 + ((_tmp$12 >>> 0 < _tmp$11.length ? _tmp$11[_tmp$12] : $oob()) + 0) * w;
-                  _tmp$4 = kx + 1 | 0;
-                  continue;
-                } else {
-                  break;
-                }
+            const ch = _tmp$3;
+            if (ch < 3) {
+              const index = (Math.imul(x, 3) | 0) + ch | 0;
+              const _tmp$4 = above + index | 0;
+              const _tmp$5 = _tmp$4 >>> 0 < ring.length ? ring[_tmp$4] : $oob();
+              const _tmp$6 = current + index | 0;
+              const _tmp$7 = _tmp$5 + (Math.imul(_tmp$6 >>> 0 < ring.length ? ring[_tmp$6] : $oob(), 2) | 0) | 0;
+              const _tmp$8 = below + index | 0;
+              const sum = _tmp$7 + (_tmp$8 >>> 0 < ring.length ? ring[_tmp$8] : $oob()) | 0;
+              const _tmp$9 = out.data;
+              const _tmp$10 = (out_row + (Math.imul(x, 4) | 0) | 0) + ch | 0;
+              const _p = sum / 16 | 0;
+              if (_tmp$10 >>> 0 < _tmp$9.length) {
+                _tmp$9[_tmp$10] = _p < 0 ? 0 : _p > 255 ? 255 : _p & 255;
+              } else {
+                $oob();
               }
-              _tmp$3 = ky + 1 | 0;
+              _tmp$3 = ch + 1 | 0;
               continue;
             } else {
               break;
             }
           }
-          const base = Math.imul((Math.imul(y, self.width) | 0) + x | 0, 4) | 0;
           const _tmp$4 = out.data;
-          const _p = _M0MPC16double6Double7to__int(sum_r / kernel.divisor + kernel.bias);
-          if (base >>> 0 < _tmp$4.length) {
-            _tmp$4[base] = _p < 0 ? 0 : _p > 255 ? 255 : _p & 255;
-          } else {
-            $oob();
-          }
-          const _tmp$5 = out.data;
-          const _tmp$6 = base + 1 | 0;
-          const _p$2 = _M0MPC16double6Double7to__int(sum_g / kernel.divisor + kernel.bias);
-          if (_tmp$6 >>> 0 < _tmp$5.length) {
-            _tmp$5[_tmp$6] = _p$2 < 0 ? 0 : _p$2 > 255 ? 255 : _p$2 & 255;
-          } else {
-            $oob();
-          }
-          const _tmp$7 = out.data;
-          const _tmp$8 = base + 2 | 0;
-          const _p$3 = _M0MPC16double6Double7to__int(sum_b / kernel.divisor + kernel.bias);
-          if (_tmp$8 >>> 0 < _tmp$7.length) {
-            _tmp$7[_tmp$8] = _p$3 < 0 ? 0 : _p$3 > 255 ? 255 : _p$3 & 255;
-          } else {
-            $oob();
-          }
-          const _tmp$9 = out.data;
-          const _tmp$10 = base + 3 | 0;
-          const _tmp$11 = self.data;
-          const _tmp$12 = base + 3 | 0;
-          if (_tmp$10 >>> 0 < _tmp$9.length) {
-            _tmp$9[_tmp$10] = _tmp$12 >>> 0 < _tmp$11.length ? _tmp$11[_tmp$12] : $oob();
+          const _tmp$5 = (out_row + (Math.imul(x, 4) | 0) | 0) + 3 | 0;
+          const _tmp$6 = self.data;
+          const _tmp$7 = (out_row + (Math.imul(x, 4) | 0) | 0) + 3 | 0;
+          if (_tmp$5 >>> 0 < _tmp$4.length) {
+            _tmp$4[_tmp$5] = _tmp$7 >>> 0 < _tmp$6.length ? _tmp$6[_tmp$7] : $oob();
           } else {
             $oob();
           }
@@ -38349,107 +38488,160 @@ function _M0MP270717lee10pixelforge5Image8convolve(self, kernel) {
   }
   return out;
 }
-function _M0MP270717lee10pixelforge6Kernel14gaussian__blur() {
-  return _M0MP270717lee10pixelforge6Kernel3new(3, new _M0TPB5ArrayGdE([1, 2, 1, 2, 4, 2, 1, 2, 1], 9), 16, 0);
-}
-function _M0MP270717lee10pixelforge5Image4blur(self) {
-  return _M0MP270717lee10pixelforge5Image8convolve(self, _M0MP270717lee10pixelforge6Kernel14gaussian__blur());
-}
 function _M0MP270717lee10pixelforge5Image21brightness__in__place(self, delta) {
-  return _M0MP270717lee10pixelforge5Image19map__rgb__in__place(self, (r, g, b) => ({ _0: r + delta | 0, _1: g + delta | 0, _2: b + delta | 0 }));
+  const _bind = _M0MP270717lee10pixelforge5Image12pixel__count(self);
+  let _tmp = 0;
+  while (true) {
+    const p = _tmp;
+    if (p < _bind) {
+      const base = Math.imul(p, 4) | 0;
+      const _tmp$2 = self.data;
+      const _tmp$3 = self.data;
+      const _p = (base >>> 0 < _tmp$3.length ? _tmp$3[base] : $oob()) + delta | 0;
+      if (base >>> 0 < _tmp$2.length) {
+        _tmp$2[base] = _p < 0 ? 0 : _p > 255 ? 255 : _p & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$4 = self.data;
+      const _tmp$5 = base + 1 | 0;
+      const _tmp$6 = self.data;
+      const _tmp$7 = base + 1 | 0;
+      const _p$2 = (_tmp$7 >>> 0 < _tmp$6.length ? _tmp$6[_tmp$7] : $oob()) + delta | 0;
+      if (_tmp$5 >>> 0 < _tmp$4.length) {
+        _tmp$4[_tmp$5] = _p$2 < 0 ? 0 : _p$2 > 255 ? 255 : _p$2 & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$8 = self.data;
+      const _tmp$9 = base + 2 | 0;
+      const _tmp$10 = self.data;
+      const _tmp$11 = base + 2 | 0;
+      const _p$3 = (_tmp$11 >>> 0 < _tmp$10.length ? _tmp$10[_tmp$11] : $oob()) + delta | 0;
+      if (_tmp$9 >>> 0 < _tmp$8.length) {
+        _tmp$8[_tmp$9] = _p$3 < 0 ? 0 : _p$3 > 255 ? 255 : _p$3 & 255;
+      } else {
+        $oob();
+      }
+      _tmp = p + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return self;
 }
 function _M0MP270717lee10pixelforge5Image10brightness(self, delta) {
   return _M0MP270717lee10pixelforge5Image21brightness__in__place(_M0MP270717lee10pixelforge5Image4copy(self), delta);
 }
-function _M0MP270717lee10pixelforge5Image20grayscale__in__place(self) {
-  return _M0MP270717lee10pixelforge5Image19map__rgb__in__place(self, (r, g, b) => {
-    const y = (((Math.imul(299, r) | 0) + (Math.imul(587, g) | 0) | 0) + (Math.imul(114, b) | 0) | 0) / 1000 | 0;
-    return { _0: y, _1: y, _2: y };
-  });
+function _M0FP270717lee10pixelforge10blur__lumaN17write__horizontalS12116(_env, dst, y) {
+  const width = _env._2;
+  const ring = _env._1;
+  const luma = _env._0;
+  const row = Math.imul(y, width) | 0;
+  if (width === 1) {
+    if (dst >>> 0 < ring.length) {
+      ring[dst] = Math.imul(row >>> 0 < luma.length ? luma[row] : $oob(), 4) | 0;
+    } else {
+      $oob();
+    }
+    return undefined;
+  }
+  const first = row >>> 0 < luma.length ? luma[row] : $oob();
+  const _tmp = row + 1 | 0;
+  const second = _tmp >>> 0 < luma.length ? luma[_tmp] : $oob();
+  if (dst >>> 0 < ring.length) {
+    ring[dst] = (Math.imul(first, 3) | 0) + second | 0;
+  } else {
+    $oob();
+  }
+  if (width > 2) {
+    const _tmp$2 = row + 2 | 0;
+    const third = _tmp$2 >>> 0 < luma.length ? luma[_tmp$2] : $oob();
+    let sum = (first + (Math.imul(second, 2) | 0) | 0) + third | 0;
+    const _tmp$3 = dst + 1 | 0;
+    if (_tmp$3 >>> 0 < ring.length) {
+      ring[_tmp$3] = sum;
+    } else {
+      $oob();
+    }
+    const _bind = width - 1 | 0;
+    let _tmp$4 = 2;
+    while (true) {
+      const x = _tmp$4;
+      if (x < _bind) {
+        const _tmp$5 = sum;
+        const _tmp$6 = (row + x | 0) + 1 | 0;
+        const _tmp$7 = _tmp$5 + (_tmp$6 >>> 0 < luma.length ? luma[_tmp$6] : $oob()) | 0;
+        const _tmp$8 = row + x | 0;
+        const _tmp$9 = _tmp$7 + (_tmp$8 >>> 0 < luma.length ? luma[_tmp$8] : $oob()) | 0;
+        const _tmp$10 = (row + x | 0) - 2 | 0;
+        const _tmp$11 = _tmp$9 - (_tmp$10 >>> 0 < luma.length ? luma[_tmp$10] : $oob()) | 0;
+        const _tmp$12 = (row + x | 0) - 1 | 0;
+        sum = _tmp$11 - (_tmp$12 >>> 0 < luma.length ? luma[_tmp$12] : $oob()) | 0;
+        const _tmp$13 = dst + x | 0;
+        if (_tmp$13 >>> 0 < ring.length) {
+          ring[_tmp$13] = sum;
+        } else {
+          $oob();
+        }
+        _tmp$4 = x + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  const _tmp$2 = (dst + width | 0) - 1 | 0;
+  const _tmp$3 = (row + width | 0) - 2 | 0;
+  const _tmp$4 = _tmp$3 >>> 0 < luma.length ? luma[_tmp$3] : $oob();
+  const _tmp$5 = (row + width | 0) - 1 | 0;
+  if (_tmp$2 >>> 0 < ring.length) {
+    ring[_tmp$2] = _tmp$4 + (Math.imul(_tmp$5 >>> 0 < luma.length ? luma[_tmp$5] : $oob(), 3) | 0) | 0;
+  } else {
+    $oob();
+  }
 }
-function _M0MP270717lee10pixelforge5Image9grayscale(self) {
-  return _M0MP270717lee10pixelforge5Image20grayscale__in__place(_M0MP270717lee10pixelforge5Image4copy(self));
-}
-function _M0MP270717lee10pixelforge5Image5canny(self, low, high) {
-  const w = self.width;
-  const h = self.height;
-  const n = Math.imul(w, h) | 0;
-  const gray = _M0MP270717lee10pixelforge5Image4blur(_M0MP270717lee10pixelforge5Image9grayscale(self));
-  const gx = _M0MPC15array5Array4makeGiE(n, 0);
-  const gy = _M0MPC15array5Array4makeGiE(n, 0);
-  const mag = _M0MPC15array5Array4makeGiE(n, 0);
-  let kx_buf = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
-  let kx_len = 9;
-  let ky_buf = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
-  let ky_len = 9;
+function _M0FP270717lee10pixelforge10blur__luma(luma, width, height) {
+  const out = $makebytes(Math.imul(width, height) | 0, 0);
+  if (width === 0 || height === 0) {
+    return out;
+  }
+  const ring = $make_array_len_and_init(Math.imul(3, width) | 0, 0);
+  const _env = { _0: luma, _1: ring, _2: width };
+  _M0FP270717lee10pixelforge10blur__lumaN17write__horizontalS12116(_env, 0, 0);
+  if (height > 1) {
+    _M0FP270717lee10pixelforge10blur__lumaN17write__horizontalS12116(_env, width, 1);
+  }
   let _tmp = 0;
   while (true) {
     const y = _tmp;
-    if (y < h) {
+    if (y < height) {
+      if (y > 0 && (y + 1 | 0) < height) {
+        _M0FP270717lee10pixelforge10blur__lumaN17write__horizontalS12116(_env, Math.imul((y + 1 | 0) % 3 | 0, width) | 0, y + 1 | 0);
+      }
+      const above_y = y === 0 ? 0 : y - 1 | 0;
+      const below_y = (y + 1 | 0) < height ? y + 1 | 0 : y;
+      const above = Math.imul(above_y % 3 | 0, width) | 0;
+      const current = Math.imul(y % 3 | 0, width) | 0;
+      const below = Math.imul(below_y % 3 | 0, width) | 0;
+      const out_row = Math.imul(y, width) | 0;
       let _tmp$2 = 0;
       while (true) {
         const x = _tmp$2;
-        if (x < w) {
-          let sx = 0;
-          let sy = 0;
-          let _tmp$3 = 0;
-          while (true) {
-            const j = _tmp$3;
-            if (j < 3) {
-              let _tmp$4 = 0;
-              while (true) {
-                const i = _tmp$4;
-                if (i < 3) {
-                  const _p = (x + i | 0) - 1 | 0;
-                  const px = _p < 0 ? 0 : _p >= w ? w - 1 | 0 : _p;
-                  const _p$2 = (y + j | 0) - 1 | 0;
-                  const py = _p$2 < 0 ? 0 : _p$2 >= h ? h - 1 | 0 : _p$2;
-                  const _tmp$5 = gray.data;
-                  const _tmp$6 = Math.imul((Math.imul(py, w) | 0) + px | 0, 4) | 0;
-                  const lum = _tmp$6 >>> 0 < _tmp$5.length ? _tmp$5[_tmp$6] : $oob();
-                  const _tmp$7 = sx;
-                  const _bind = (Math.imul(j, 3) | 0) + i | 0;
-                  if (_bind < 0 || _bind >= kx_len) {
-                    $panic();
-                  }
-                  sx = _tmp$7 + (Math.imul(lum, kx_buf[_bind]) | 0) | 0;
-                  const _tmp$8 = sy;
-                  const _bind$2 = (Math.imul(j, 3) | 0) + i | 0;
-                  if (_bind$2 < 0 || _bind$2 >= ky_len) {
-                    $panic();
-                  }
-                  sy = _tmp$8 + (Math.imul(lum, ky_buf[_bind$2]) | 0) | 0;
-                  _tmp$4 = i + 1 | 0;
-                  continue;
-                } else {
-                  break;
-                }
-              }
-              _tmp$3 = j + 1 | 0;
-              continue;
-            } else {
-              break;
-            }
+        if (x < width) {
+          const _tmp$3 = above + x | 0;
+          const _tmp$4 = _tmp$3 >>> 0 < ring.length ? ring[_tmp$3] : $oob();
+          const _tmp$5 = current + x | 0;
+          const _tmp$6 = _tmp$4 + (Math.imul(_tmp$5 >>> 0 < ring.length ? ring[_tmp$5] : $oob(), 2) | 0) | 0;
+          const _tmp$7 = below + x | 0;
+          const sum = _tmp$6 + (_tmp$7 >>> 0 < ring.length ? ring[_tmp$7] : $oob()) | 0;
+          const _tmp$8 = out_row + x | 0;
+          if (_tmp$8 >>> 0 < out.length) {
+            out[_tmp$8] = (sum / 16 | 0) & 255;
+          } else {
+            $oob();
           }
-          const p = (Math.imul(y, w) | 0) + x | 0;
-          const _bind = sx;
-          if (p < 0 || p >= gx.len) {
-            $panic();
-          }
-          gx.buf[p] = _bind;
-          const _bind$2 = sy;
-          if (p < 0 || p >= gy.len) {
-            $panic();
-          }
-          gy.buf[p] = _bind$2;
-          const _p = sx;
-          const _tmp$4 = _p < 0 ? -_p | 0 : _p;
-          const _p$2 = sy;
-          const _bind$3 = _tmp$4 + (_p$2 < 0 ? -_p$2 | 0 : _p$2) | 0;
-          if (p < 0 || p >= mag.len) {
-            $panic();
-          }
-          mag.buf[p] = _bind$3;
           _tmp$2 = x + 1 | 0;
           continue;
         } else {
@@ -38462,7 +38654,40 @@ function _M0MP270717lee10pixelforge5Image5canny(self, low, high) {
       break;
     }
   }
-  const thin = _M0MPC15array5Array4makeGiE(n, 0);
+  return out;
+}
+function _M0MP270717lee10pixelforge5Image5canny(self, low, high) {
+  const w = self.width;
+  const h = self.height;
+  const n = Math.imul(w, h) | 0;
+  const luma = $makebytes(n, 0);
+  let _tmp = 0;
+  while (true) {
+    const p = _tmp;
+    if (p < n) {
+      const base = Math.imul(p, 4) | 0;
+      const _tmp$2 = self.data;
+      const _tmp$3 = Math.imul(299, base >>> 0 < _tmp$2.length ? _tmp$2[base] : $oob()) | 0;
+      const _tmp$4 = self.data;
+      const _tmp$5 = base + 1 | 0;
+      const _tmp$6 = _tmp$3 + (Math.imul(587, _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob()) | 0) | 0;
+      const _tmp$7 = self.data;
+      const _tmp$8 = base + 2 | 0;
+      const y = (_tmp$6 + (Math.imul(114, _tmp$8 >>> 0 < _tmp$7.length ? _tmp$7[_tmp$8] : $oob()) | 0) | 0) / 1000 | 0;
+      if (p >>> 0 < luma.length) {
+        luma[p] = y & 255;
+      } else {
+        $oob();
+      }
+      _tmp = p + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const gray = _M0FP270717lee10pixelforge10blur__luma(luma, w, h);
+  const mag = $make_array_len_and_init(n, 0);
+  const direction = $makebytes(n, 0);
   let _tmp$2 = 0;
   while (true) {
     const y = _tmp$2;
@@ -38471,78 +38696,84 @@ function _M0MP270717lee10pixelforge5Image5canny(self, low, high) {
       while (true) {
         const x = _tmp$3;
         if (x < w) {
+          let _bind;
+          let _return_value;
           _L: {
-            const p = (Math.imul(y, w) | 0) + x | 0;
-            if (p < 0 || p >= mag.len) {
-              $panic();
-            }
-            const m = mag.buf[p];
-            if (m === 0) {
+            _L$2: {
+              if (x === 0 || ((x + 1 | 0) >= w || (y === 0 || (y + 1 | 0) >= h))) {
+                const _p = x - 1 | 0;
+                const left_x = _p < 0 ? 0 : _p >= w ? w - 1 | 0 : _p;
+                const _p$2 = x + 1 | 0;
+                const right_x = _p$2 < 0 ? 0 : _p$2 >= w ? w - 1 | 0 : _p$2;
+                const _p$3 = y - 1 | 0;
+                const top_y = _p$3 < 0 ? 0 : _p$3 >= h ? h - 1 | 0 : _p$3;
+                const _p$4 = y + 1 | 0;
+                const bottom_y = _p$4 < 0 ? 0 : _p$4 >= h ? h - 1 | 0 : _p$4;
+                const top_row = Math.imul(top_y, w) | 0;
+                const bottom_row = Math.imul(bottom_y, w) | 0;
+                const middle_row = Math.imul(y, w) | 0;
+                const _tmp$4 = top_row + left_x | 0;
+                const top_left = _tmp$4 >>> 0 < gray.length ? gray[_tmp$4] : $oob();
+                const _tmp$5 = top_row + x | 0;
+                const top = _tmp$5 >>> 0 < gray.length ? gray[_tmp$5] : $oob();
+                const _tmp$6 = top_row + right_x | 0;
+                const top_right = _tmp$6 >>> 0 < gray.length ? gray[_tmp$6] : $oob();
+                const _tmp$7 = middle_row + left_x | 0;
+                const left = _tmp$7 >>> 0 < gray.length ? gray[_tmp$7] : $oob();
+                const _tmp$8 = middle_row + right_x | 0;
+                const right = _tmp$8 >>> 0 < gray.length ? gray[_tmp$8] : $oob();
+                const _tmp$9 = bottom_row + left_x | 0;
+                const bottom_left = _tmp$9 >>> 0 < gray.length ? gray[_tmp$9] : $oob();
+                const _tmp$10 = bottom_row + x | 0;
+                const bottom = _tmp$10 >>> 0 < gray.length ? gray[_tmp$10] : $oob();
+                const _tmp$11 = bottom_row + right_x | 0;
+                const bottom_right = _tmp$11 >>> 0 < gray.length ? gray[_tmp$11] : $oob();
+                const sx = (((top_right + bottom_right | 0) - top_left | 0) - bottom_left | 0) + (Math.imul(right - left | 0, 2) | 0) | 0;
+                const sy = (((bottom_left + bottom_right | 0) - top_left | 0) - top_right | 0) + (Math.imul(bottom - top | 0, 2) | 0) | 0;
+                _return_value = { _0: sx, _1: sy };
+                break _L$2;
+              }
+              const row = Math.imul(y, w) | 0;
+              const above = row - w | 0;
+              const below = row + w | 0;
+              const _tmp$4 = (above + x | 0) - 1 | 0;
+              const top_left = _tmp$4 >>> 0 < gray.length ? gray[_tmp$4] : $oob();
+              const _tmp$5 = above + x | 0;
+              const top = _tmp$5 >>> 0 < gray.length ? gray[_tmp$5] : $oob();
+              const _tmp$6 = (above + x | 0) + 1 | 0;
+              const top_right = _tmp$6 >>> 0 < gray.length ? gray[_tmp$6] : $oob();
+              const _tmp$7 = (row + x | 0) - 1 | 0;
+              const left = _tmp$7 >>> 0 < gray.length ? gray[_tmp$7] : $oob();
+              const _tmp$8 = (row + x | 0) + 1 | 0;
+              const right = _tmp$8 >>> 0 < gray.length ? gray[_tmp$8] : $oob();
+              const _tmp$9 = (below + x | 0) - 1 | 0;
+              const bottom_left = _tmp$9 >>> 0 < gray.length ? gray[_tmp$9] : $oob();
+              const _tmp$10 = below + x | 0;
+              const bottom = _tmp$10 >>> 0 < gray.length ? gray[_tmp$10] : $oob();
+              const _tmp$11 = (below + x | 0) + 1 | 0;
+              const bottom_right = _tmp$11 >>> 0 < gray.length ? gray[_tmp$11] : $oob();
+              const sx = (((top_right + bottom_right | 0) - top_left | 0) - bottom_left | 0) + (Math.imul(right - left | 0, 2) | 0) | 0;
+              const sy = (((bottom_left + bottom_right | 0) - top_left | 0) - top_right | 0) + (Math.imul(bottom - top | 0, 2) | 0) | 0;
+              _bind = { _0: sx, _1: sy };
               break _L;
             }
-            if (p < 0 || p >= gx.len) {
-              $panic();
-            }
-            const _p = gx.buf[p];
-            const ax = (_p < 0 ? -_p | 0 : _p) + 0;
-            if (p < 0 || p >= gy.len) {
-              $panic();
-            }
-            const _p$2 = gy.buf[p];
-            const ay = (_p$2 < 0 ? -_p$2 | 0 : _p$2) + 0;
-            let dx = 1;
-            let dy = 0;
-            if (ay <= 0.41421356 * ax) {
-              dx = 1;
-              dy = 0;
-            } else {
-              if (ax <= 0.41421356 * ay) {
-                dx = 0;
-                dy = 1;
-              } else {
-                if (p < 0 || p >= gx.len) {
-                  $panic();
-                }
-                const _tmp$4 = gx.buf[p];
-                if (p < 0 || p >= gy.len) {
-                  $panic();
-                }
-                if ((Math.imul(_tmp$4, gy.buf[p]) | 0) > 0) {
-                  dx = 1;
-                  dy = 1;
-                } else {
-                  dx = 1;
-                  dy = -1;
-                }
-              }
-            }
-            const _p$3 = y + dy | 0;
-            const _tmp$4 = Math.imul(_p$3 < 0 ? 0 : _p$3 >= h ? h - 1 | 0 : _p$3, w) | 0;
-            const _p$4 = x + dx | 0;
-            const q1 = _tmp$4 + (_p$4 < 0 ? 0 : _p$4 >= w ? w - 1 | 0 : _p$4) | 0;
-            const _p$5 = y - dy | 0;
-            const _tmp$5 = Math.imul(_p$5 < 0 ? 0 : _p$5 >= h ? h - 1 | 0 : _p$5, w) | 0;
-            const _p$6 = x - dx | 0;
-            const q2 = _tmp$5 + (_p$6 < 0 ? 0 : _p$6 >= w ? w - 1 | 0 : _p$6) | 0;
-            let _tmp$6;
-            if (q1 < 0 || q1 >= mag.len) {
-              $panic();
-            }
-            if (m >= mag.buf[q1]) {
-              if (q2 < 0 || q2 >= mag.len) {
-                $panic();
-              }
-              _tmp$6 = m >= mag.buf[q2];
-            } else {
-              _tmp$6 = false;
-            }
-            if (_tmp$6) {
-              if (p < 0 || p >= thin.len) {
-                $panic();
-              }
-              thin.buf[p] = m;
-            }
-            break _L;
+            _bind = _return_value;
+          }
+          const _sx = _bind._0;
+          const _sy = _bind._1;
+          const p = (Math.imul(y, w) | 0) + x | 0;
+          if (p >>> 0 < mag.length) {
+            mag[p] = (_sx < 0 ? -_sx | 0 : _sx) + (_sy < 0 ? -_sy | 0 : _sy) | 0;
+          } else {
+            $oob();
+          }
+          const ax = (_sx < 0 ? -_sx | 0 : _sx) + 0;
+          const ay = (_sy < 0 ? -_sy | 0 : _sy) + 0;
+          const dir = ay <= 0.41421356 * ax ? 0 : ax <= 0.41421356 * ay ? 1 : (Math.imul(_sx, _sy) | 0) > 0 ? 2 : 3;
+          if (p >>> 0 < direction.length) {
+            direction[p] = dir & 255;
+          } else {
+            $oob();
           }
           _tmp$3 = x + 1 | 0;
           continue;
@@ -38560,29 +38791,76 @@ function _M0MP270717lee10pixelforge5Image5canny(self, low, high) {
   const stack = new _M0TPB5ArrayGiE([], 0);
   let _tmp$3 = 0;
   while (true) {
-    const p = _tmp$3;
-    if (p < n) {
-      if (p < 0 || p >= thin.len) {
-        $panic();
-      }
-      if (thin.buf[p] >= high) {
-        if (p < 0 || p >= state.len) {
-          $panic();
-        }
-        state.buf[p] = 2;
-        _M0MPC15array5Array4pushGiE(stack, p);
-      } else {
-        if (p < 0 || p >= thin.len) {
-          $panic();
-        }
-        if (thin.buf[p] >= low) {
-          if (p < 0 || p >= state.len) {
-            $panic();
+    const y = _tmp$3;
+    if (y < h) {
+      let _tmp$4 = 0;
+      while (true) {
+        const x = _tmp$4;
+        if (x < w) {
+          const p = (Math.imul(y, w) | 0) + x | 0;
+          const m = p >>> 0 < mag.length ? mag[p] : $oob();
+          let thin = m;
+          if (m !== 0) {
+            let dx;
+            let dy;
+            _L: {
+              const _bind = p >>> 0 < direction.length ? direction[p] : $oob();
+              switch (_bind) {
+                case 0: {
+                  dx = 1;
+                  dy = 0;
+                  break _L;
+                }
+                case 1: {
+                  dx = 0;
+                  dy = 1;
+                  break _L;
+                }
+                case 2: {
+                  dx = 1;
+                  dy = 1;
+                  break _L;
+                }
+                default: {
+                  dx = 1;
+                  dy = -1;
+                  break _L;
+                }
+              }
+            }
+            const _p = y + dy | 0;
+            const _tmp$5 = Math.imul(_p < 0 ? 0 : _p >= h ? h - 1 | 0 : _p, w) | 0;
+            const _p$2 = x + dx | 0;
+            const q1 = _tmp$5 + (_p$2 < 0 ? 0 : _p$2 >= w ? w - 1 | 0 : _p$2) | 0;
+            const _p$3 = y - dy | 0;
+            const _tmp$6 = Math.imul(_p$3 < 0 ? 0 : _p$3 >= h ? h - 1 | 0 : _p$3, w) | 0;
+            const _p$4 = x - dx | 0;
+            const q2 = _tmp$6 + (_p$4 < 0 ? 0 : _p$4 >= w ? w - 1 | 0 : _p$4) | 0;
+            if (!(m >= (q1 >>> 0 < mag.length ? mag[q1] : $oob()) && m >= (q2 >>> 0 < mag.length ? mag[q2] : $oob()))) {
+              thin = 0;
+            }
           }
-          state.buf[p] = 1;
+          if (thin >= high) {
+            if (p < 0 || p >= state.len) {
+              $panic();
+            }
+            state.buf[p] = 2;
+            _M0MPC15array5Array4pushGiE(stack, p);
+          } else {
+            if (thin >= low) {
+              if (p < 0 || p >= state.len) {
+                $panic();
+              }
+              state.buf[p] = 1;
+            }
+          }
+          _tmp$4 = x + 1 | 0;
+          continue;
+        } else {
+          break;
         }
       }
-      _tmp$3 = p + 1 | 0;
+      _tmp$3 = y + 1 | 0;
       continue;
     } else {
       break;
@@ -38689,11 +38967,51 @@ function _M0MP270717lee10pixelforge5Image5canny(self, low, high) {
   }
   return out;
 }
-function _M0MP270717lee10pixelforge5Image19contrast__in__placeN5applyS12172(factor, c) {
-  return _M0MPC16double6Double7to__int((c + 0 - 128) * factor + 128);
-}
 function _M0MP270717lee10pixelforge5Image19contrast__in__place(self, factor) {
-  return _M0MP270717lee10pixelforge5Image19map__rgb__in__place(self, (r, g, b) => ({ _0: _M0MP270717lee10pixelforge5Image19contrast__in__placeN5applyS12172(factor, r), _1: _M0MP270717lee10pixelforge5Image19contrast__in__placeN5applyS12172(factor, g), _2: _M0MP270717lee10pixelforge5Image19contrast__in__placeN5applyS12172(factor, b) }));
+  const _bind = _M0MP270717lee10pixelforge5Image12pixel__count(self);
+  let _tmp = 0;
+  while (true) {
+    const p = _tmp;
+    if (p < _bind) {
+      const base = Math.imul(p, 4) | 0;
+      const _tmp$2 = self.data;
+      const r = base >>> 0 < _tmp$2.length ? _tmp$2[base] : $oob();
+      const _tmp$3 = self.data;
+      const _tmp$4 = base + 1 | 0;
+      const g = _tmp$4 >>> 0 < _tmp$3.length ? _tmp$3[_tmp$4] : $oob();
+      const _tmp$5 = self.data;
+      const _tmp$6 = base + 2 | 0;
+      const b = _tmp$6 >>> 0 < _tmp$5.length ? _tmp$5[_tmp$6] : $oob();
+      const _tmp$7 = self.data;
+      const _p = _M0MPC16double6Double7to__int((r + 0 - 128) * factor + 128);
+      if (base >>> 0 < _tmp$7.length) {
+        _tmp$7[base] = _p < 0 ? 0 : _p > 255 ? 255 : _p & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$8 = self.data;
+      const _tmp$9 = base + 1 | 0;
+      const _p$2 = _M0MPC16double6Double7to__int((g + 0 - 128) * factor + 128);
+      if (_tmp$9 >>> 0 < _tmp$8.length) {
+        _tmp$8[_tmp$9] = _p$2 < 0 ? 0 : _p$2 > 255 ? 255 : _p$2 & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$10 = self.data;
+      const _tmp$11 = base + 2 | 0;
+      const _p$3 = _M0MPC16double6Double7to__int((b + 0 - 128) * factor + 128);
+      if (_tmp$11 >>> 0 < _tmp$10.length) {
+        _tmp$10[_tmp$11] = _p$3 < 0 ? 0 : _p$3 > 255 ? 255 : _p$3 & 255;
+      } else {
+        $oob();
+      }
+      _tmp = p + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return self;
 }
 function _M0MP270717lee10pixelforge5Image8contrast(self, factor) {
   return _M0MP270717lee10pixelforge5Image19contrast__in__place(_M0MP270717lee10pixelforge5Image4copy(self), factor);
@@ -38845,6 +39163,565 @@ function _M0MP270717lee10pixelforge5Image17dither__grayscale(self, levels) {
 function _M0MP270717lee10pixelforge5Image12dither__mono(self) {
   return _M0MP270717lee10pixelforge5Image17dither__grayscale(self, 2);
 }
+function _M0MP270717lee10pixelforge6Kernel3new(size, weights, divisor, bias) {
+  if (size <= 0 || (size % 2 | 0) === 0) {
+    $panic("Kernel::new: size must be a positive odd number");
+  }
+  if (BigInt.asUintN(64, BigInt.asUintN(64, BigInt.asUintN(64, BigInt(size)) * BigInt.asUintN(64, BigInt(size)))) !== BigInt.asUintN(64, BigInt.asUintN(64, BigInt(weights.len)))) {
+    $panic("Kernel::new: weights length must equal size * size");
+  }
+  if (divisor === 0 || (divisor !== divisor || (divisor > _M0FPB18double__max__value || divisor < _M0FPB18double__min__value || (bias !== bias || (bias > _M0FPB18double__max__value || bias < _M0FPB18double__min__value))))) {
+    $panic("Kernel::new: normalization must be finite and divisor nonzero");
+  }
+  const _bind = weights.len;
+  const _bind$2 = weights.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const weight = _bind$2[_];
+      if (weight !== weight || (weight > _M0FPB18double__max__value || weight < _M0FPB18double__min__value)) {
+        $panic("Kernel::new: weights must be finite");
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0TP270717lee10pixelforge6Kernel(size, weights, divisor, bias);
+}
+function _M0MP270717lee10pixelforge5Image8convolveN13write__resultS12303(_env, base, sum_r, sum_g, sum_b) {
+  const out = _env._2;
+  const self = _env._1;
+  const kernel = _env._0;
+  const _tmp = out.data;
+  const _p = _M0MPC16double6Double7to__int(sum_r / kernel.divisor + kernel.bias);
+  if (base >>> 0 < _tmp.length) {
+    _tmp[base] = _p < 0 ? 0 : _p > 255 ? 255 : _p & 255;
+  } else {
+    $oob();
+  }
+  const _tmp$2 = out.data;
+  const _tmp$3 = base + 1 | 0;
+  const _p$2 = _M0MPC16double6Double7to__int(sum_g / kernel.divisor + kernel.bias);
+  if (_tmp$3 >>> 0 < _tmp$2.length) {
+    _tmp$2[_tmp$3] = _p$2 < 0 ? 0 : _p$2 > 255 ? 255 : _p$2 & 255;
+  } else {
+    $oob();
+  }
+  const _tmp$4 = out.data;
+  const _tmp$5 = base + 2 | 0;
+  const _p$3 = _M0MPC16double6Double7to__int(sum_b / kernel.divisor + kernel.bias);
+  if (_tmp$5 >>> 0 < _tmp$4.length) {
+    _tmp$4[_tmp$5] = _p$3 < 0 ? 0 : _p$3 > 255 ? 255 : _p$3 & 255;
+  } else {
+    $oob();
+  }
+  const _tmp$6 = out.data;
+  const _tmp$7 = base + 3 | 0;
+  const _tmp$8 = self.data;
+  const _tmp$9 = base + 3 | 0;
+  if (_tmp$7 >>> 0 < _tmp$6.length) {
+    _tmp$6[_tmp$7] = _tmp$9 >>> 0 < _tmp$8.length ? _tmp$8[_tmp$9] : $oob();
+  } else {
+    $oob();
+  }
+}
+function _M0MP270717lee10pixelforge5Image8convolveN13write__borderS12304(_env, base, x, y) {
+  const radius = _env._3;
+  const self = _env._2;
+  const _env$2 = _env._1;
+  const kernel = _env._0;
+  let sum_r = 0;
+  let sum_g = 0;
+  let sum_b = 0;
+  const _bind = kernel.size;
+  let _tmp = 0;
+  while (true) {
+    const ky = _tmp;
+    if (ky < _bind) {
+      const _bind$2 = kernel.size;
+      let _tmp$2 = 0;
+      while (true) {
+        const kx = _tmp$2;
+        if (kx < _bind$2) {
+          _L: {
+            const _bind$3 = kernel.weights;
+            const _bind$4 = (Math.imul(ky, kernel.size) | 0) + kx | 0;
+            if (_bind$4 < 0 || _bind$4 >= _bind$3.len) {
+              $panic();
+            }
+            const w = _bind$3.buf[_bind$4];
+            if (w === 0) {
+              break _L;
+            }
+            const _p = (x + kx | 0) - radius | 0;
+            const _p$2 = self.width;
+            const sx = _p < 0 ? 0 : _p >= _p$2 ? _p$2 - 1 | 0 : _p;
+            const _p$3 = (y + ky | 0) - radius | 0;
+            const _p$4 = self.height;
+            const sy = _p$3 < 0 ? 0 : _p$3 >= _p$4 ? _p$4 - 1 | 0 : _p$3;
+            const sample = Math.imul((Math.imul(sy, self.width) | 0) + sx | 0, 4) | 0;
+            const _tmp$3 = sum_r;
+            const _tmp$4 = self.data;
+            sum_r = _tmp$3 + ((sample >>> 0 < _tmp$4.length ? _tmp$4[sample] : $oob()) + 0) * w;
+            const _tmp$5 = sum_g;
+            const _tmp$6 = self.data;
+            const _tmp$7 = sample + 1 | 0;
+            sum_g = _tmp$5 + ((_tmp$7 >>> 0 < _tmp$6.length ? _tmp$6[_tmp$7] : $oob()) + 0) * w;
+            const _tmp$8 = sum_b;
+            const _tmp$9 = self.data;
+            const _tmp$10 = sample + 2 | 0;
+            sum_b = _tmp$8 + ((_tmp$10 >>> 0 < _tmp$9.length ? _tmp$9[_tmp$10] : $oob()) + 0) * w;
+            break _L;
+          }
+          _tmp$2 = kx + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = ky + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MP270717lee10pixelforge5Image8convolveN13write__resultS12303(_env$2, base, sum_r, sum_g, sum_b);
+}
+function _M0MP270717lee10pixelforge5Image8convolve(self, kernel) {
+  _M0MP270717lee10pixelforge6Kernel3new(kernel.size, kernel.weights, kernel.divisor, kernel.bias);
+  const out = _M0MP270717lee10pixelforge5Image3new(self.width, self.height);
+  const radius = kernel.size / 2 | 0;
+  let edge_kernel;
+  if (kernel.size === 3) {
+    let _tmp;
+    if (kernel.divisor === 1) {
+      let _tmp$2;
+      if (kernel.bias === 0) {
+        let _tmp$3;
+        const _bind = kernel.weights;
+        if (0 >= _bind.len) {
+          $panic();
+        }
+        if (_bind.buf[0] === -1) {
+          let _tmp$4;
+          const _bind$2 = kernel.weights;
+          if (1 >= _bind$2.len) {
+            $panic();
+          }
+          if (_bind$2.buf[1] === -1) {
+            let _tmp$5;
+            const _bind$3 = kernel.weights;
+            if (2 >= _bind$3.len) {
+              $panic();
+            }
+            if (_bind$3.buf[2] === -1) {
+              let _tmp$6;
+              const _bind$4 = kernel.weights;
+              if (3 >= _bind$4.len) {
+                $panic();
+              }
+              if (_bind$4.buf[3] === -1) {
+                let _tmp$7;
+                const _bind$5 = kernel.weights;
+                if (4 >= _bind$5.len) {
+                  $panic();
+                }
+                if (_bind$5.buf[4] === 8) {
+                  let _tmp$8;
+                  const _bind$6 = kernel.weights;
+                  if (5 >= _bind$6.len) {
+                    $panic();
+                  }
+                  if (_bind$6.buf[5] === -1) {
+                    let _tmp$9;
+                    const _bind$7 = kernel.weights;
+                    if (6 >= _bind$7.len) {
+                      $panic();
+                    }
+                    if (_bind$7.buf[6] === -1) {
+                      let _tmp$10;
+                      const _bind$8 = kernel.weights;
+                      if (7 >= _bind$8.len) {
+                        $panic();
+                      }
+                      if (_bind$8.buf[7] === -1) {
+                        const _bind$9 = kernel.weights;
+                        if (8 >= _bind$9.len) {
+                          $panic();
+                        }
+                        _tmp$10 = _bind$9.buf[8] === -1;
+                      } else {
+                        _tmp$10 = false;
+                      }
+                      _tmp$9 = _tmp$10;
+                    } else {
+                      _tmp$9 = false;
+                    }
+                    _tmp$8 = _tmp$9;
+                  } else {
+                    _tmp$8 = false;
+                  }
+                  _tmp$7 = _tmp$8;
+                } else {
+                  _tmp$7 = false;
+                }
+                _tmp$6 = _tmp$7;
+              } else {
+                _tmp$6 = false;
+              }
+              _tmp$5 = _tmp$6;
+            } else {
+              _tmp$5 = false;
+            }
+            _tmp$4 = _tmp$5;
+          } else {
+            _tmp$4 = false;
+          }
+          _tmp$3 = _tmp$4;
+        } else {
+          _tmp$3 = false;
+        }
+        _tmp$2 = _tmp$3;
+      } else {
+        _tmp$2 = false;
+      }
+      _tmp = _tmp$2;
+    } else {
+      _tmp = false;
+    }
+    edge_kernel = _tmp;
+  } else {
+    edge_kernel = false;
+  }
+  let emboss_kernel;
+  if (kernel.size === 3) {
+    let _tmp;
+    if (kernel.divisor === 1) {
+      let _tmp$2;
+      if (kernel.bias === 128) {
+        let _tmp$3;
+        const _bind = kernel.weights;
+        if (0 >= _bind.len) {
+          $panic();
+        }
+        if (_bind.buf[0] === -2) {
+          let _tmp$4;
+          const _bind$2 = kernel.weights;
+          if (1 >= _bind$2.len) {
+            $panic();
+          }
+          if (_bind$2.buf[1] === -1) {
+            let _tmp$5;
+            const _bind$3 = kernel.weights;
+            if (2 >= _bind$3.len) {
+              $panic();
+            }
+            if (_bind$3.buf[2] === 0) {
+              let _tmp$6;
+              const _bind$4 = kernel.weights;
+              if (3 >= _bind$4.len) {
+                $panic();
+              }
+              if (_bind$4.buf[3] === -1) {
+                let _tmp$7;
+                const _bind$5 = kernel.weights;
+                if (4 >= _bind$5.len) {
+                  $panic();
+                }
+                if (_bind$5.buf[4] === 1) {
+                  let _tmp$8;
+                  const _bind$6 = kernel.weights;
+                  if (5 >= _bind$6.len) {
+                    $panic();
+                  }
+                  if (_bind$6.buf[5] === 1) {
+                    let _tmp$9;
+                    const _bind$7 = kernel.weights;
+                    if (6 >= _bind$7.len) {
+                      $panic();
+                    }
+                    if (_bind$7.buf[6] === 0) {
+                      let _tmp$10;
+                      const _bind$8 = kernel.weights;
+                      if (7 >= _bind$8.len) {
+                        $panic();
+                      }
+                      if (_bind$8.buf[7] === 1) {
+                        const _bind$9 = kernel.weights;
+                        if (8 >= _bind$9.len) {
+                          $panic();
+                        }
+                        _tmp$10 = _bind$9.buf[8] === 2;
+                      } else {
+                        _tmp$10 = false;
+                      }
+                      _tmp$9 = _tmp$10;
+                    } else {
+                      _tmp$9 = false;
+                    }
+                    _tmp$8 = _tmp$9;
+                  } else {
+                    _tmp$8 = false;
+                  }
+                  _tmp$7 = _tmp$8;
+                } else {
+                  _tmp$7 = false;
+                }
+                _tmp$6 = _tmp$7;
+              } else {
+                _tmp$6 = false;
+              }
+              _tmp$5 = _tmp$6;
+            } else {
+              _tmp$5 = false;
+            }
+            _tmp$4 = _tmp$5;
+          } else {
+            _tmp$4 = false;
+          }
+          _tmp$3 = _tmp$4;
+        } else {
+          _tmp$3 = false;
+        }
+        _tmp$2 = _tmp$3;
+      } else {
+        _tmp$2 = false;
+      }
+      _tmp = _tmp$2;
+    } else {
+      _tmp = false;
+    }
+    emboss_kernel = _tmp;
+  } else {
+    emboss_kernel = false;
+  }
+  const _env = { _0: kernel, _1: self, _2: out };
+  const _env$2 = { _0: kernel, _1: _env, _2: self, _3: radius };
+  const _bind = self.height - radius | 0;
+  let _tmp = radius;
+  while (true) {
+    const y = _tmp;
+    if (y < _bind) {
+      const _bind$2 = self.width - radius | 0;
+      let _tmp$2 = radius;
+      while (true) {
+        const x = _tmp$2;
+        if (x < _bind$2) {
+          const base = Math.imul((Math.imul(y, self.width) | 0) + x | 0, 4) | 0;
+          let _return_value;
+          _L: {
+            _L$2: {
+              if (edge_kernel || emboss_kernel) {
+                const top = base - (Math.imul(self.width, 4) | 0) | 0;
+                const bottom = base + (Math.imul(self.width, 4) | 0) | 0;
+                let sum_r = 0;
+                let sum_g = 0;
+                let sum_b = 0;
+                let _tmp$3 = 0;
+                while (true) {
+                  const ch = _tmp$3;
+                  if (ch < 3) {
+                    const _tmp$4 = self.data;
+                    const _tmp$5 = (top - 4 | 0) + ch | 0;
+                    const tl = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+                    const _tmp$6 = self.data;
+                    const _tmp$7 = top + ch | 0;
+                    const tc = _tmp$7 >>> 0 < _tmp$6.length ? _tmp$6[_tmp$7] : $oob();
+                    const _tmp$8 = self.data;
+                    const _tmp$9 = (top + 4 | 0) + ch | 0;
+                    const tr = _tmp$9 >>> 0 < _tmp$8.length ? _tmp$8[_tmp$9] : $oob();
+                    const _tmp$10 = self.data;
+                    const _tmp$11 = (base - 4 | 0) + ch | 0;
+                    const ml = _tmp$11 >>> 0 < _tmp$10.length ? _tmp$10[_tmp$11] : $oob();
+                    const _tmp$12 = self.data;
+                    const _tmp$13 = base + ch | 0;
+                    const mc = _tmp$13 >>> 0 < _tmp$12.length ? _tmp$12[_tmp$13] : $oob();
+                    const _tmp$14 = self.data;
+                    const _tmp$15 = (base + 4 | 0) + ch | 0;
+                    const mr = _tmp$15 >>> 0 < _tmp$14.length ? _tmp$14[_tmp$15] : $oob();
+                    const _tmp$16 = self.data;
+                    const _tmp$17 = (bottom - 4 | 0) + ch | 0;
+                    const bl = _tmp$17 >>> 0 < _tmp$16.length ? _tmp$16[_tmp$17] : $oob();
+                    const _tmp$18 = self.data;
+                    const _tmp$19 = bottom + ch | 0;
+                    const bc = _tmp$19 >>> 0 < _tmp$18.length ? _tmp$18[_tmp$19] : $oob();
+                    const _tmp$20 = self.data;
+                    const _tmp$21 = (bottom + 4 | 0) + ch | 0;
+                    const br = _tmp$21 >>> 0 < _tmp$20.length ? _tmp$20[_tmp$21] : $oob();
+                    const sum = edge_kernel ? ((((((((Math.imul(mc, 8) | 0) - tl | 0) - tc | 0) - tr | 0) - ml | 0) - mr | 0) - bl | 0) - bc | 0) - br | 0 : ((((((Math.imul(-2, tl) | 0) - tc | 0) - ml | 0) + mc | 0) + mr | 0) + bc | 0) + (Math.imul(2, br) | 0) | 0;
+                    if (ch === 0) {
+                      sum_r = sum;
+                    }
+                    if (ch === 1) {
+                      sum_g = sum;
+                    }
+                    if (ch === 2) {
+                      sum_b = sum;
+                    }
+                    _tmp$3 = ch + 1 | 0;
+                    continue;
+                  } else {
+                    break;
+                  }
+                }
+                _M0MP270717lee10pixelforge5Image8convolveN13write__resultS12303(_env, base, sum_r + 0, sum_g + 0, sum_b + 0);
+                _return_value = undefined;
+                break _L$2;
+              }
+              let sum_r = 0;
+              let sum_g = 0;
+              let sum_b = 0;
+              const _bind$3 = kernel.size;
+              let _tmp$3 = 0;
+              while (true) {
+                const ky = _tmp$3;
+                if (ky < _bind$3) {
+                  const _bind$4 = kernel.size;
+                  let _tmp$4 = 0;
+                  while (true) {
+                    const kx = _tmp$4;
+                    if (kx < _bind$4) {
+                      _L$3: {
+                        const _bind$5 = kernel.weights;
+                        const _bind$6 = (Math.imul(ky, kernel.size) | 0) + kx | 0;
+                        if (_bind$6 < 0 || _bind$6 >= _bind$5.len) {
+                          $panic();
+                        }
+                        const w = _bind$5.buf[_bind$6];
+                        if (w === 0) {
+                          break _L$3;
+                        }
+                        const sample = Math.imul((((Math.imul((y + ky | 0) - radius | 0, self.width) | 0) + x | 0) + kx | 0) - radius | 0, 4) | 0;
+                        const _tmp$5 = sum_r;
+                        const _tmp$6 = self.data;
+                        sum_r = _tmp$5 + ((sample >>> 0 < _tmp$6.length ? _tmp$6[sample] : $oob()) + 0) * w;
+                        const _tmp$7 = sum_g;
+                        const _tmp$8 = self.data;
+                        const _tmp$9 = sample + 1 | 0;
+                        sum_g = _tmp$7 + ((_tmp$9 >>> 0 < _tmp$8.length ? _tmp$8[_tmp$9] : $oob()) + 0) * w;
+                        const _tmp$10 = sum_b;
+                        const _tmp$11 = self.data;
+                        const _tmp$12 = sample + 2 | 0;
+                        sum_b = _tmp$10 + ((_tmp$12 >>> 0 < _tmp$11.length ? _tmp$11[_tmp$12] : $oob()) + 0) * w;
+                        break _L$3;
+                      }
+                      _tmp$4 = kx + 1 | 0;
+                      continue;
+                    } else {
+                      break;
+                    }
+                  }
+                  _tmp$3 = ky + 1 | 0;
+                  continue;
+                } else {
+                  break;
+                }
+              }
+              _M0MP270717lee10pixelforge5Image8convolveN13write__resultS12303(_env, base, sum_r, sum_g, sum_b);
+              break _L;
+            }
+          }
+          _tmp$2 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const top_end = radius < self.height ? radius : self.height;
+  const bottom_limit = self.height - radius | 0;
+  const bottom_start = bottom_limit < top_end ? top_end : bottom_limit;
+  let _tmp$2 = 0;
+  while (true) {
+    const y = _tmp$2;
+    if (y < top_end) {
+      const _bind$2 = self.width;
+      let _tmp$3 = 0;
+      while (true) {
+        const x = _tmp$3;
+        if (x < _bind$2) {
+          _M0MP270717lee10pixelforge5Image8convolveN13write__borderS12304(_env$2, Math.imul((Math.imul(y, self.width) | 0) + x | 0, 4) | 0, x, y);
+          _tmp$3 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$2 = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$2 = self.height;
+  let _tmp$3 = bottom_start;
+  while (true) {
+    const y = _tmp$3;
+    if (y < _bind$2) {
+      const _bind$3 = self.width;
+      let _tmp$4 = 0;
+      while (true) {
+        const x = _tmp$4;
+        if (x < _bind$3) {
+          _M0MP270717lee10pixelforge5Image8convolveN13write__borderS12304(_env$2, Math.imul((Math.imul(y, self.width) | 0) + x | 0, 4) | 0, x, y);
+          _tmp$4 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$3 = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  let _tmp$4 = top_end;
+  while (true) {
+    const y = _tmp$4;
+    if (y < bottom_start) {
+      const left_end = radius < self.width ? radius : self.width;
+      const right_limit = self.width - radius | 0;
+      const right_start = right_limit < left_end ? left_end : right_limit;
+      let _tmp$5 = 0;
+      while (true) {
+        const x = _tmp$5;
+        if (x < left_end) {
+          _M0MP270717lee10pixelforge5Image8convolveN13write__borderS12304(_env$2, Math.imul((Math.imul(y, self.width) | 0) + x | 0, 4) | 0, x, y);
+          _tmp$5 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      const _bind$3 = self.width;
+      let _tmp$6 = right_start;
+      while (true) {
+        const x = _tmp$6;
+        if (x < _bind$3) {
+          _M0MP270717lee10pixelforge5Image8convolveN13write__borderS12304(_env$2, Math.imul((Math.imul(y, self.width) | 0) + x | 0, 4) | 0, x, y);
+          _tmp$6 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$4 = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
 function _M0MP270717lee10pixelforge6Kernel5edges() {
   return _M0MP270717lee10pixelforge6Kernel3new(3, new _M0TPB5ArrayGdE([-1, -1, -1, -1, 8, -1, -1, -1, -1], 9), 1, 0);
 }
@@ -38877,10 +39754,97 @@ function _M0MP270717lee10pixelforge5Image16gamma__in__place(self, value) {
       break;
     }
   }
-  return _M0MP270717lee10pixelforge5Image19map__rgb__in__place(self, (r, g$2, b) => ({ _0: r >>> 0 < lut.length ? lut[r] : $oob(), _1: g$2 >>> 0 < lut.length ? lut[g$2] : $oob(), _2: b >>> 0 < lut.length ? lut[b] : $oob() }));
+  const _bind = _M0MP270717lee10pixelforge5Image12pixel__count(self);
+  let _tmp$2 = 0;
+  while (true) {
+    const p = _tmp$2;
+    if (p < _bind) {
+      const base = Math.imul(p, 4) | 0;
+      const _tmp$3 = self.data;
+      const _tmp$4 = self.data;
+      const _tmp$5 = base >>> 0 < _tmp$4.length ? _tmp$4[base] : $oob();
+      if (base >>> 0 < _tmp$3.length) {
+        _tmp$3[base] = (_tmp$5 >>> 0 < lut.length ? lut[_tmp$5] : $oob()) & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$6 = self.data;
+      const _tmp$7 = base + 1 | 0;
+      const _tmp$8 = self.data;
+      const _tmp$9 = base + 1 | 0;
+      const _tmp$10 = _tmp$9 >>> 0 < _tmp$8.length ? _tmp$8[_tmp$9] : $oob();
+      if (_tmp$7 >>> 0 < _tmp$6.length) {
+        _tmp$6[_tmp$7] = (_tmp$10 >>> 0 < lut.length ? lut[_tmp$10] : $oob()) & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$11 = self.data;
+      const _tmp$12 = base + 2 | 0;
+      const _tmp$13 = self.data;
+      const _tmp$14 = base + 2 | 0;
+      const _tmp$15 = _tmp$14 >>> 0 < _tmp$13.length ? _tmp$13[_tmp$14] : $oob();
+      if (_tmp$12 >>> 0 < _tmp$11.length) {
+        _tmp$11[_tmp$12] = (_tmp$15 >>> 0 < lut.length ? lut[_tmp$15] : $oob()) & 255;
+      } else {
+        $oob();
+      }
+      _tmp$2 = p + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return self;
 }
 function _M0MP270717lee10pixelforge5Image5gamma(self, value) {
   return _M0MP270717lee10pixelforge5Image16gamma__in__place(_M0MP270717lee10pixelforge5Image4copy(self), value);
+}
+function _M0MP270717lee10pixelforge5Image20grayscale__in__place(self) {
+  const _bind = _M0MP270717lee10pixelforge5Image12pixel__count(self);
+  let _tmp = 0;
+  while (true) {
+    const p = _tmp;
+    if (p < _bind) {
+      const base = Math.imul(p, 4) | 0;
+      const _tmp$2 = self.data;
+      const r = base >>> 0 < _tmp$2.length ? _tmp$2[base] : $oob();
+      const _tmp$3 = self.data;
+      const _tmp$4 = base + 1 | 0;
+      const g = _tmp$4 >>> 0 < _tmp$3.length ? _tmp$3[_tmp$4] : $oob();
+      const _tmp$5 = self.data;
+      const _tmp$6 = base + 2 | 0;
+      const b = _tmp$6 >>> 0 < _tmp$5.length ? _tmp$5[_tmp$6] : $oob();
+      const y = (((Math.imul(299, r) | 0) + (Math.imul(587, g) | 0) | 0) + (Math.imul(114, b) | 0) | 0) / 1000 | 0;
+      const _tmp$7 = self.data;
+      if (base >>> 0 < _tmp$7.length) {
+        _tmp$7[base] = y & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$8 = self.data;
+      const _tmp$9 = base + 1 | 0;
+      if (_tmp$9 >>> 0 < _tmp$8.length) {
+        _tmp$8[_tmp$9] = y & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$10 = self.data;
+      const _tmp$11 = base + 2 | 0;
+      if (_tmp$11 >>> 0 < _tmp$10.length) {
+        _tmp$10[_tmp$11] = y & 255;
+      } else {
+        $oob();
+      }
+      _tmp = p + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return self;
+}
+function _M0MP270717lee10pixelforge5Image9grayscale(self) {
+  return _M0MP270717lee10pixelforge5Image20grayscale__in__place(_M0MP270717lee10pixelforge5Image4copy(self));
 }
 function _M0MP270717lee10pixelforge5Image30histogram__equalize__in__place(self) {
   const n = _M0MP270717lee10pixelforge5Image12pixel__count(self);
@@ -38969,43 +39933,281 @@ function _M0MP270717lee10pixelforge5Image30histogram__equalize__in__place(self) 
       break;
     }
   }
-  return _M0MP270717lee10pixelforge5Image19map__rgb__in__place(self, (r, g, b) => {
-    const y = (((Math.imul(299, r) | 0) + (Math.imul(587, g) | 0) | 0) + (Math.imul(114, b) | 0) | 0) / 1000 | 0;
-    const e = y >>> 0 < lut.length ? lut[y] : $oob();
-    return { _0: e, _1: e, _2: e };
-  });
+  let _tmp$5 = 0;
+  while (true) {
+    const p = _tmp$5;
+    if (p < n) {
+      const base = Math.imul(p, 4) | 0;
+      const _tmp$6 = self.data;
+      const r = base >>> 0 < _tmp$6.length ? _tmp$6[base] : $oob();
+      const _tmp$7 = self.data;
+      const _tmp$8 = base + 1 | 0;
+      const g = _tmp$8 >>> 0 < _tmp$7.length ? _tmp$7[_tmp$8] : $oob();
+      const _tmp$9 = self.data;
+      const _tmp$10 = base + 2 | 0;
+      const b = _tmp$10 >>> 0 < _tmp$9.length ? _tmp$9[_tmp$10] : $oob();
+      const y = (((Math.imul(299, r) | 0) + (Math.imul(587, g) | 0) | 0) + (Math.imul(114, b) | 0) | 0) / 1000 | 0;
+      const e = (y >>> 0 < lut.length ? lut[y] : $oob()) & 255;
+      const _tmp$11 = self.data;
+      if (base >>> 0 < _tmp$11.length) {
+        _tmp$11[base] = e;
+      } else {
+        $oob();
+      }
+      const _tmp$12 = self.data;
+      const _tmp$13 = base + 1 | 0;
+      if (_tmp$13 >>> 0 < _tmp$12.length) {
+        _tmp$12[_tmp$13] = e;
+      } else {
+        $oob();
+      }
+      const _tmp$14 = self.data;
+      const _tmp$15 = base + 2 | 0;
+      if (_tmp$15 >>> 0 < _tmp$14.length) {
+        _tmp$14[_tmp$15] = e;
+      } else {
+        $oob();
+      }
+      _tmp$5 = p + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return self;
 }
 function _M0MP270717lee10pixelforge5Image19histogram__equalize(self) {
   return _M0MP270717lee10pixelforge5Image30histogram__equalize__in__place(_M0MP270717lee10pixelforge5Image4copy(self));
 }
 function _M0MP270717lee10pixelforge5Image17invert__in__place(self) {
-  return _M0MP270717lee10pixelforge5Image19map__rgb__in__place(self, (r, g, b) => ({ _0: 255 - r | 0, _1: 255 - g | 0, _2: 255 - b | 0 }));
+  const _bind = _M0MP270717lee10pixelforge5Image12pixel__count(self);
+  let _tmp = 0;
+  while (true) {
+    const p = _tmp;
+    if (p < _bind) {
+      const base = Math.imul(p, 4) | 0;
+      const _tmp$2 = self.data;
+      const _tmp$3 = self.data;
+      if (base >>> 0 < _tmp$2.length) {
+        _tmp$2[base] = (255 - (base >>> 0 < _tmp$3.length ? _tmp$3[base] : $oob()) | 0) & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$4 = self.data;
+      const _tmp$5 = base + 1 | 0;
+      const _tmp$6 = self.data;
+      const _tmp$7 = base + 1 | 0;
+      if (_tmp$5 >>> 0 < _tmp$4.length) {
+        _tmp$4[_tmp$5] = (255 - (_tmp$7 >>> 0 < _tmp$6.length ? _tmp$6[_tmp$7] : $oob()) | 0) & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$8 = self.data;
+      const _tmp$9 = base + 2 | 0;
+      const _tmp$10 = self.data;
+      const _tmp$11 = base + 2 | 0;
+      if (_tmp$9 >>> 0 < _tmp$8.length) {
+        _tmp$8[_tmp$9] = (255 - (_tmp$11 >>> 0 < _tmp$10.length ? _tmp$10[_tmp$11] : $oob()) | 0) & 255;
+      } else {
+        $oob();
+      }
+      _tmp = p + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return self;
 }
 function _M0MP270717lee10pixelforge5Image6invert(self) {
   return _M0MP270717lee10pixelforge5Image17invert__in__place(_M0MP270717lee10pixelforge5Image4copy(self));
 }
-function _M0FP270717lee10pixelforge15median__channel(img, x, y, ch) {
-  const vals = $make_array_len_and_init(9, 0);
+function _M0FP270717lee10pixelforge15median9__locals(v0, v1, v2, v3, v4, v5, v6, v7, v8) {
+  let v0$2 = v0;
+  let v1$2 = v1;
+  let v2$2 = v2;
+  let v3$2 = v3;
+  let v4$2 = v4;
+  let v5$2 = v5;
+  let v6$2 = v6;
+  let v7$2 = v7;
+  let v8$2 = v8;
+  if (v0$2 > v1$2) {
+    const tmp = v0$2;
+    v0$2 = v1$2;
+    v1$2 = tmp;
+  }
+  if (v3$2 > v4$2) {
+    const tmp = v3$2;
+    v3$2 = v4$2;
+    v4$2 = tmp;
+  }
+  if (v6$2 > v7$2) {
+    const tmp = v6$2;
+    v6$2 = v7$2;
+    v7$2 = tmp;
+  }
+  if (v1$2 > v2$2) {
+    const tmp = v1$2;
+    v1$2 = v2$2;
+    v2$2 = tmp;
+  }
+  if (v4$2 > v5$2) {
+    const tmp = v4$2;
+    v4$2 = v5$2;
+    v5$2 = tmp;
+  }
+  if (v7$2 > v8$2) {
+    const tmp = v7$2;
+    v7$2 = v8$2;
+    v8$2 = tmp;
+  }
+  if (v0$2 > v1$2) {
+    const tmp = v0$2;
+    v0$2 = v1$2;
+    v1$2 = tmp;
+  }
+  if (v3$2 > v4$2) {
+    const tmp = v3$2;
+    v3$2 = v4$2;
+    v4$2 = tmp;
+  }
+  if (v6$2 > v7$2) {
+    const tmp = v6$2;
+    v6$2 = v7$2;
+    v7$2 = tmp;
+  }
+  if (v0$2 > v3$2) {
+    const tmp = v0$2;
+    v0$2 = v3$2;
+    v3$2 = tmp;
+  }
+  if (v5$2 > v8$2) {
+    const tmp = v5$2;
+    v5$2 = v8$2;
+    v8$2 = tmp;
+  }
+  if (v4$2 > v7$2) {
+    const tmp = v4$2;
+    v4$2 = v7$2;
+    v7$2 = tmp;
+  }
+  if (v3$2 > v6$2) {
+    const tmp = v3$2;
+    v3$2 = v6$2;
+    v6$2 = tmp;
+  }
+  if (v1$2 > v4$2) {
+    const tmp = v1$2;
+    v1$2 = v4$2;
+    v4$2 = tmp;
+  }
+  if (v2$2 > v5$2) {
+    const tmp = v2$2;
+    v2$2 = v5$2;
+    v5$2 = tmp;
+  }
+  if (v4$2 > v7$2) {
+    const tmp = v4$2;
+    v4$2 = v7$2;
+    v7$2 = tmp;
+  }
+  if (v4$2 > v2$2) {
+    const tmp = v4$2;
+    v4$2 = v2$2;
+    v2$2 = tmp;
+  }
+  if (v6$2 > v4$2) {
+    const tmp = v6$2;
+    v6$2 = v4$2;
+    v4$2 = tmp;
+  }
+  if (v4$2 > v2$2) {
+    const tmp = v4$2;
+    v4$2 = v2$2;
+    v2$2 = tmp;
+  }
+  return v4$2;
+}
+function _M0MP270717lee10pixelforge5Image6medianN13write__medianS12523(_env, base) {
+  const self = _env._2;
+  const offsets = _env._1;
+  const out = _env._0;
+  let _tmp = 0;
+  while (true) {
+    const ch = _tmp;
+    if (ch < 3) {
+      const _tmp$2 = self.data;
+      const _tmp$3 = (0 >>> 0 < offsets.length ? offsets[0] : $oob()) + ch | 0;
+      const _tmp$4 = _tmp$3 >>> 0 < _tmp$2.length ? _tmp$2[_tmp$3] : $oob();
+      const _tmp$5 = self.data;
+      const _tmp$6 = (1 >>> 0 < offsets.length ? offsets[1] : $oob()) + ch | 0;
+      const _tmp$7 = _tmp$6 >>> 0 < _tmp$5.length ? _tmp$5[_tmp$6] : $oob();
+      const _tmp$8 = self.data;
+      const _tmp$9 = (2 >>> 0 < offsets.length ? offsets[2] : $oob()) + ch | 0;
+      const _tmp$10 = _tmp$9 >>> 0 < _tmp$8.length ? _tmp$8[_tmp$9] : $oob();
+      const _tmp$11 = self.data;
+      const _tmp$12 = (3 >>> 0 < offsets.length ? offsets[3] : $oob()) + ch | 0;
+      const _tmp$13 = _tmp$12 >>> 0 < _tmp$11.length ? _tmp$11[_tmp$12] : $oob();
+      const _tmp$14 = self.data;
+      const _tmp$15 = (4 >>> 0 < offsets.length ? offsets[4] : $oob()) + ch | 0;
+      const _tmp$16 = _tmp$15 >>> 0 < _tmp$14.length ? _tmp$14[_tmp$15] : $oob();
+      const _tmp$17 = self.data;
+      const _tmp$18 = (5 >>> 0 < offsets.length ? offsets[5] : $oob()) + ch | 0;
+      const _tmp$19 = _tmp$18 >>> 0 < _tmp$17.length ? _tmp$17[_tmp$18] : $oob();
+      const _tmp$20 = self.data;
+      const _tmp$21 = (6 >>> 0 < offsets.length ? offsets[6] : $oob()) + ch | 0;
+      const _tmp$22 = _tmp$21 >>> 0 < _tmp$20.length ? _tmp$20[_tmp$21] : $oob();
+      const _tmp$23 = self.data;
+      const _tmp$24 = (7 >>> 0 < offsets.length ? offsets[7] : $oob()) + ch | 0;
+      const _tmp$25 = _tmp$24 >>> 0 < _tmp$23.length ? _tmp$23[_tmp$24] : $oob();
+      const _tmp$26 = self.data;
+      const _tmp$27 = (8 >>> 0 < offsets.length ? offsets[8] : $oob()) + ch | 0;
+      const median = _M0FP270717lee10pixelforge15median9__locals(_tmp$4, _tmp$7, _tmp$10, _tmp$13, _tmp$16, _tmp$19, _tmp$22, _tmp$25, _tmp$27 >>> 0 < _tmp$26.length ? _tmp$26[_tmp$27] : $oob());
+      const _tmp$28 = out.data;
+      const _tmp$29 = base + ch | 0;
+      if (_tmp$29 >>> 0 < _tmp$28.length) {
+        _tmp$28[_tmp$29] = median < 0 ? 0 : median > 255 ? 255 : median & 255;
+      } else {
+        $oob();
+      }
+      _tmp = ch + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _tmp$2 = out.data;
+  const _tmp$3 = base + 3 | 0;
+  const _tmp$4 = self.data;
+  const _tmp$5 = base + 3 | 0;
+  if (_tmp$3 >>> 0 < _tmp$2.length) {
+    _tmp$2[_tmp$3] = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+  } else {
+    $oob();
+  }
+}
+function _M0MP270717lee10pixelforge5Image6medianN15border__offsetsS12524(_env, x, y) {
+  const self = _env._1;
+  const offsets = _env._0;
   let k = 0;
   let _tmp = -1;
   while (true) {
     const dy = _tmp;
     if (dy < 2) {
+      const _p = y + dy | 0;
+      const _p$2 = self.height;
+      const sy = _p < 0 ? 0 : _p >= _p$2 ? _p$2 - 1 | 0 : _p;
       let _tmp$2 = -1;
       while (true) {
         const dx = _tmp$2;
         if (dx < 2) {
-          const _p = x + dx | 0;
-          const _p$2 = img.width;
-          const sx = _p < 0 ? 0 : _p >= _p$2 ? _p$2 - 1 | 0 : _p;
-          const _p$3 = y + dy | 0;
-          const _p$4 = img.height;
-          const sy = _p$3 < 0 ? 0 : _p$3 >= _p$4 ? _p$4 - 1 | 0 : _p$3;
+          const _p$3 = x + dx | 0;
+          const _p$4 = self.width;
+          const sx = _p$3 < 0 ? 0 : _p$3 >= _p$4 ? _p$4 - 1 | 0 : _p$3;
           const _tmp$3 = k;
-          const _tmp$4 = img.data;
-          const _tmp$5 = (Math.imul((Math.imul(sy, img.width) | 0) + sx | 0, 4) | 0) + ch | 0;
-          if (_tmp$3 >>> 0 < vals.length) {
-            vals[_tmp$3] = _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob();
+          if (_tmp$3 >>> 0 < offsets.length) {
+            offsets[_tmp$3] = Math.imul((Math.imul(sy, self.width) | 0) + sx | 0, 4) | 0;
           } else {
             $oob();
           }
@@ -39019,94 +40221,78 @@ function _M0FP270717lee10pixelforge15median__channel(img, x, y, ch) {
       _tmp = dy + 1 | 0;
       continue;
     } else {
-      break;
+      return;
     }
   }
-  let _tmp$2 = 1;
-  while (true) {
-    const i = _tmp$2;
-    if (i < 9) {
-      const v = i >>> 0 < vals.length ? vals[i] : $oob();
-      let j = i - 1 | 0;
-      while (true) {
-        let _tmp$3;
-        if (j >= 0) {
-          const _tmp$4 = j;
-          _tmp$3 = (_tmp$4 >>> 0 < vals.length ? vals[_tmp$4] : $oob()) > v;
-        } else {
-          _tmp$3 = false;
-        }
-        if (_tmp$3) {
-          const _tmp$4 = j + 1 | 0;
-          const _tmp$5 = j;
-          if (_tmp$4 >>> 0 < vals.length) {
-            vals[_tmp$4] = _tmp$5 >>> 0 < vals.length ? vals[_tmp$5] : $oob();
-          } else {
-            $oob();
-          }
-          j = j - 1 | 0;
-          continue;
-        } else {
-          break;
-        }
-      }
-      const _tmp$3 = j + 1 | 0;
-      if (_tmp$3 >>> 0 < vals.length) {
-        vals[_tmp$3] = v;
-      } else {
-        $oob();
-      }
-      _tmp$2 = i + 1 | 0;
-      continue;
-    } else {
-      break;
-    }
-  }
-  const _p = 4 >>> 0 < vals.length ? vals[4] : $oob();
-  return _p < 0 ? 0 : _p > 255 ? 255 : _p & 255;
 }
 function _M0MP270717lee10pixelforge5Image6median(self) {
   const out = _M0MP270717lee10pixelforge5Image3new(self.width, self.height);
-  const _bind = self.height;
-  let _tmp = 0;
+  if (self.width === 0 || self.height === 0) {
+    return out;
+  }
+  const offsets = $make_array_len_and_init(9, 0);
+  const stride = Math.imul(self.width, 4) | 0;
+  const _env = { _0: out, _1: offsets, _2: self };
+  const _env$2 = { _0: offsets, _1: self };
+  const _bind = self.height - 1 | 0;
+  let _tmp = 1;
   while (true) {
     const y = _tmp;
     if (y < _bind) {
-      const _bind$2 = self.width;
-      let _tmp$2 = 0;
+      const _bind$2 = self.width - 1 | 0;
+      let _tmp$2 = 1;
       while (true) {
         const x = _tmp$2;
         if (x < _bind$2) {
           const base = Math.imul((Math.imul(y, self.width) | 0) + x | 0, 4) | 0;
-          const _tmp$3 = out.data;
-          if (base >>> 0 < _tmp$3.length) {
-            _tmp$3[base] = _M0FP270717lee10pixelforge15median__channel(self, x, y, 0);
+          const top = base - stride | 0;
+          const bottom = base + stride | 0;
+          if (0 >>> 0 < offsets.length) {
+            offsets[0] = top - 4 | 0;
           } else {
             $oob();
           }
-          const _tmp$4 = out.data;
-          const _tmp$5 = base + 1 | 0;
-          if (_tmp$5 >>> 0 < _tmp$4.length) {
-            _tmp$4[_tmp$5] = _M0FP270717lee10pixelforge15median__channel(self, x, y, 1);
+          if (1 >>> 0 < offsets.length) {
+            offsets[1] = top;
           } else {
             $oob();
           }
-          const _tmp$6 = out.data;
-          const _tmp$7 = base + 2 | 0;
-          if (_tmp$7 >>> 0 < _tmp$6.length) {
-            _tmp$6[_tmp$7] = _M0FP270717lee10pixelforge15median__channel(self, x, y, 2);
+          if (2 >>> 0 < offsets.length) {
+            offsets[2] = top + 4 | 0;
           } else {
             $oob();
           }
-          const _tmp$8 = out.data;
-          const _tmp$9 = base + 3 | 0;
-          const _tmp$10 = self.data;
-          const _tmp$11 = base + 3 | 0;
-          if (_tmp$9 >>> 0 < _tmp$8.length) {
-            _tmp$8[_tmp$9] = _tmp$11 >>> 0 < _tmp$10.length ? _tmp$10[_tmp$11] : $oob();
+          if (3 >>> 0 < offsets.length) {
+            offsets[3] = base - 4 | 0;
           } else {
             $oob();
           }
+          if (4 >>> 0 < offsets.length) {
+            offsets[4] = base;
+          } else {
+            $oob();
+          }
+          if (5 >>> 0 < offsets.length) {
+            offsets[5] = base + 4 | 0;
+          } else {
+            $oob();
+          }
+          if (6 >>> 0 < offsets.length) {
+            offsets[6] = bottom - 4 | 0;
+          } else {
+            $oob();
+          }
+          if (7 >>> 0 < offsets.length) {
+            offsets[7] = bottom;
+          } else {
+            $oob();
+          }
+          if (8 >>> 0 < offsets.length) {
+            offsets[8] = bottom + 4 | 0;
+          } else {
+            $oob();
+          }
+          _M0MP270717lee10pixelforge5Image6medianN13write__medianS12523(_env, base);
           _tmp$2 = x + 1 | 0;
           continue;
         } else {
@@ -39117,6 +40303,55 @@ function _M0MP270717lee10pixelforge5Image6median(self) {
       continue;
     } else {
       break;
+    }
+  }
+  const _bind$2 = self.width;
+  let _tmp$2 = 0;
+  while (true) {
+    const x = _tmp$2;
+    if (x < _bind$2) {
+      const base = Math.imul(x, 4) | 0;
+      _M0MP270717lee10pixelforge5Image6medianN15border__offsetsS12524(_env$2, x, 0);
+      _M0MP270717lee10pixelforge5Image6medianN13write__medianS12523(_env, base);
+      _tmp$2 = x + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (self.height > 1) {
+    const _bind$3 = self.width;
+    let _tmp$3 = 0;
+    while (true) {
+      const x = _tmp$3;
+      if (x < _bind$3) {
+        const base = Math.imul((Math.imul(self.height - 1 | 0, self.width) | 0) + x | 0, 4) | 0;
+        _M0MP270717lee10pixelforge5Image6medianN15border__offsetsS12524(_env$2, x, self.height - 1 | 0);
+        _M0MP270717lee10pixelforge5Image6medianN13write__medianS12523(_env, base);
+        _tmp$3 = x + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _bind$4 = self.height - 1 | 0;
+    let _tmp$4 = 1;
+    while (true) {
+      const y = _tmp$4;
+      if (y < _bind$4) {
+        const left = Math.imul(Math.imul(y, self.width) | 0, 4) | 0;
+        _M0MP270717lee10pixelforge5Image6medianN15border__offsetsS12524(_env$2, 0, y);
+        _M0MP270717lee10pixelforge5Image6medianN13write__medianS12523(_env, left);
+        if (self.width > 1) {
+          const right = left + (Math.imul(self.width - 1 | 0, 4) | 0) | 0;
+          _M0MP270717lee10pixelforge5Image6medianN15border__offsetsS12524(_env$2, self.width - 1 | 0, y);
+          _M0MP270717lee10pixelforge5Image6medianN13write__medianS12523(_env, right);
+        }
+        _tmp$4 = y + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
     }
   }
   return out;
@@ -39206,11 +40441,49 @@ function _M0MP270717lee10pixelforge5Image15otsu__threshold(self) {
 }
 function _M0MP270717lee10pixelforge5Image15otsu__in__place(self) {
   const t = _M0MP270717lee10pixelforge5Image15otsu__threshold(self);
-  return _M0MP270717lee10pixelforge5Image19map__rgb__in__place(self, (r, g, b) => {
-    const y = (((Math.imul(299, r) | 0) + (Math.imul(587, g) | 0) | 0) + (Math.imul(114, b) | 0) | 0) / 1000 | 0;
-    const v = y > t ? 255 : 0;
-    return { _0: v, _1: v, _2: v };
-  });
+  const _bind = _M0MP270717lee10pixelforge5Image12pixel__count(self);
+  let _tmp = 0;
+  while (true) {
+    const p = _tmp;
+    if (p < _bind) {
+      const base = Math.imul(p, 4) | 0;
+      const _tmp$2 = self.data;
+      const r = base >>> 0 < _tmp$2.length ? _tmp$2[base] : $oob();
+      const _tmp$3 = self.data;
+      const _tmp$4 = base + 1 | 0;
+      const g = _tmp$4 >>> 0 < _tmp$3.length ? _tmp$3[_tmp$4] : $oob();
+      const _tmp$5 = self.data;
+      const _tmp$6 = base + 2 | 0;
+      const b = _tmp$6 >>> 0 < _tmp$5.length ? _tmp$5[_tmp$6] : $oob();
+      const y = (((Math.imul(299, r) | 0) + (Math.imul(587, g) | 0) | 0) + (Math.imul(114, b) | 0) | 0) / 1000 | 0;
+      const v = y > t ? 255 : 0;
+      const _tmp$7 = self.data;
+      if (base >>> 0 < _tmp$7.length) {
+        _tmp$7[base] = v & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$8 = self.data;
+      const _tmp$9 = base + 1 | 0;
+      if (_tmp$9 >>> 0 < _tmp$8.length) {
+        _tmp$8[_tmp$9] = v & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$10 = self.data;
+      const _tmp$11 = base + 2 | 0;
+      if (_tmp$11 >>> 0 < _tmp$10.length) {
+        _tmp$10[_tmp$11] = v & 255;
+      } else {
+        $oob();
+      }
+      _tmp = p + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return self;
 }
 function _M0MP270717lee10pixelforge5Image4otsu(self) {
   return _M0MP270717lee10pixelforge5Image15otsu__in__place(_M0MP270717lee10pixelforge5Image4copy(self));
@@ -39355,101 +40628,427 @@ function _M0MP270717lee10pixelforge5Image8pixelate(self, block) {
 }
 function _M0MP270717lee10pixelforge5Image20posterize__in__place(self, levels) {
   const l = levels < 2 ? 2 : levels > 256 ? 256 : levels;
-  return _M0MP270717lee10pixelforge5Image19map__rgb__in__place(self, (r, g, b) => ({ _0: (Math.imul((Math.imul(r, l) | 0) / 256 | 0, 255) | 0) / (l - 1 | 0) | 0, _1: (Math.imul((Math.imul(g, l) | 0) / 256 | 0, 255) | 0) / (l - 1 | 0) | 0, _2: (Math.imul((Math.imul(b, l) | 0) / 256 | 0, 255) | 0) / (l - 1 | 0) | 0 }));
+  const lut = $makebytes(256, 0);
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < 256) {
+      const _p = (Math.imul((Math.imul(i, l) | 0) / 256 | 0, 255) | 0) / (l - 1 | 0) | 0;
+      if (i >>> 0 < lut.length) {
+        lut[i] = _p < 0 ? 0 : _p > 255 ? 255 : _p & 255;
+      } else {
+        $oob();
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind = _M0MP270717lee10pixelforge5Image12pixel__count(self);
+  let _tmp$2 = 0;
+  while (true) {
+    const p = _tmp$2;
+    if (p < _bind) {
+      const base = Math.imul(p, 4) | 0;
+      const _tmp$3 = self.data;
+      const _tmp$4 = self.data;
+      const _tmp$5 = base >>> 0 < _tmp$4.length ? _tmp$4[base] : $oob();
+      if (base >>> 0 < _tmp$3.length) {
+        _tmp$3[base] = _tmp$5 >>> 0 < lut.length ? lut[_tmp$5] : $oob();
+      } else {
+        $oob();
+      }
+      const _tmp$6 = self.data;
+      const _tmp$7 = base + 1 | 0;
+      const _tmp$8 = self.data;
+      const _tmp$9 = base + 1 | 0;
+      const _tmp$10 = _tmp$9 >>> 0 < _tmp$8.length ? _tmp$8[_tmp$9] : $oob();
+      if (_tmp$7 >>> 0 < _tmp$6.length) {
+        _tmp$6[_tmp$7] = _tmp$10 >>> 0 < lut.length ? lut[_tmp$10] : $oob();
+      } else {
+        $oob();
+      }
+      const _tmp$11 = self.data;
+      const _tmp$12 = base + 2 | 0;
+      const _tmp$13 = self.data;
+      const _tmp$14 = base + 2 | 0;
+      const _tmp$15 = _tmp$14 >>> 0 < _tmp$13.length ? _tmp$13[_tmp$14] : $oob();
+      if (_tmp$12 >>> 0 < _tmp$11.length) {
+        _tmp$11[_tmp$12] = _tmp$15 >>> 0 < lut.length ? lut[_tmp$15] : $oob();
+      } else {
+        $oob();
+      }
+      _tmp$2 = p + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return self;
 }
 function _M0MP270717lee10pixelforge5Image9posterize(self, levels) {
   return _M0MP270717lee10pixelforge5Image20posterize__in__place(_M0MP270717lee10pixelforge5Image4copy(self), levels);
 }
-function _M0MP270717lee10pixelforge5Image15gradient__edges(self, gx, gy) {
-  const gray = _M0MP270717lee10pixelforge5Image9grayscale(self);
+function _M0MP270717lee10pixelforge5Image15gradient__edgesN15write__gradientS12655(_env, base, top_left, top, top_right, left, right, bottom_left, bottom, bottom_right) {
+  const middle = _env._3;
+  const self = _env._2;
+  const outer = _env._1;
+  const out = _env._0;
+  const sx = (Math.imul(((top_right + bottom_right | 0) - top_left | 0) - bottom_left | 0, outer) | 0) + (Math.imul(right - left | 0, middle) | 0) | 0;
+  const sy = (Math.imul(((bottom_left + bottom_right | 0) - top_left | 0) - top_right | 0, outer) | 0) + (Math.imul(bottom - top | 0, middle) | 0) | 0;
+  const _p = (sx < 0 ? -sx | 0 : sx) + (sy < 0 ? -sy | 0 : sy) | 0;
+  const v = _p < 0 ? 0 : _p > 255 ? 255 : _p & 255;
+  const _tmp = out.data;
+  if (base >>> 0 < _tmp.length) {
+    _tmp[base] = v;
+  } else {
+    $oob();
+  }
+  const _tmp$2 = out.data;
+  const _tmp$3 = base + 1 | 0;
+  if (_tmp$3 >>> 0 < _tmp$2.length) {
+    _tmp$2[_tmp$3] = v;
+  } else {
+    $oob();
+  }
+  const _tmp$4 = out.data;
+  const _tmp$5 = base + 2 | 0;
+  if (_tmp$5 >>> 0 < _tmp$4.length) {
+    _tmp$4[_tmp$5] = v;
+  } else {
+    $oob();
+  }
+  const _tmp$6 = out.data;
+  const _tmp$7 = base + 3 | 0;
+  const _tmp$8 = self.data;
+  const _tmp$9 = base + 3 | 0;
+  if (_tmp$7 >>> 0 < _tmp$6.length) {
+    _tmp$6[_tmp$7] = _tmp$9 >>> 0 < _tmp$8.length ? _tmp$8[_tmp$9] : $oob();
+  } else {
+    $oob();
+  }
+}
+function _M0MP270717lee10pixelforge5Image15gradient__edgesN13write__borderS12656(_env, x, y) {
+  const _env$2 = _env._2;
+  const luma = _env._1;
+  const self = _env._0;
+  const _p = x - 1 | 0;
+  const _p$2 = self.width;
+  const left_x = _p < 0 ? 0 : _p >= _p$2 ? _p$2 - 1 | 0 : _p;
+  const _p$3 = x + 1 | 0;
+  const _p$4 = self.width;
+  const right_x = _p$3 < 0 ? 0 : _p$3 >= _p$4 ? _p$4 - 1 | 0 : _p$3;
+  const _p$5 = y - 1 | 0;
+  const _p$6 = self.height;
+  const top_y = _p$5 < 0 ? 0 : _p$5 >= _p$6 ? _p$6 - 1 | 0 : _p$5;
+  const _p$7 = y + 1 | 0;
+  const _p$8 = self.height;
+  const bottom_y = _p$7 < 0 ? 0 : _p$7 >= _p$8 ? _p$8 - 1 | 0 : _p$7;
+  const top_row = Math.imul(top_y, self.width) | 0;
+  const bottom_row = Math.imul(bottom_y, self.width) | 0;
+  const middle_row = Math.imul(y, self.width) | 0;
+  const _tmp = Math.imul(middle_row + x | 0, 4) | 0;
+  const _tmp$2 = top_row + left_x | 0;
+  const _tmp$3 = _tmp$2 >>> 0 < luma.length ? luma[_tmp$2] : $oob();
+  const _tmp$4 = top_row + x | 0;
+  const _tmp$5 = _tmp$4 >>> 0 < luma.length ? luma[_tmp$4] : $oob();
+  const _tmp$6 = top_row + right_x | 0;
+  const _tmp$7 = _tmp$6 >>> 0 < luma.length ? luma[_tmp$6] : $oob();
+  const _tmp$8 = middle_row + left_x | 0;
+  const _tmp$9 = _tmp$8 >>> 0 < luma.length ? luma[_tmp$8] : $oob();
+  const _tmp$10 = middle_row + right_x | 0;
+  const _tmp$11 = _tmp$10 >>> 0 < luma.length ? luma[_tmp$10] : $oob();
+  const _tmp$12 = bottom_row + left_x | 0;
+  const _tmp$13 = _tmp$12 >>> 0 < luma.length ? luma[_tmp$12] : $oob();
+  const _tmp$14 = bottom_row + x | 0;
+  const _tmp$15 = _tmp$14 >>> 0 < luma.length ? luma[_tmp$14] : $oob();
+  const _tmp$16 = bottom_row + right_x | 0;
+  _M0MP270717lee10pixelforge5Image15gradient__edgesN15write__gradientS12655(_env$2, _tmp, _tmp$3, _tmp$5, _tmp$7, _tmp$9, _tmp$11, _tmp$13, _tmp$15, _tmp$16 >>> 0 < luma.length ? luma[_tmp$16] : $oob());
+}
+function _M0MP270717lee10pixelforge5Image15gradient__edges(self, outer, middle) {
   const out = _M0MP270717lee10pixelforge5Image3new(self.width, self.height);
-  const _bind = self.height;
+  if (self.width === 0 || self.height === 0) {
+    return out;
+  }
+  const luma = $makebytes(Math.imul(self.width, self.height) | 0, 0);
+  const _bind = luma.length;
   let _tmp = 0;
+  while (true) {
+    const p = _tmp;
+    if (p < _bind) {
+      const base = Math.imul(p, 4) | 0;
+      const _tmp$2 = self.data;
+      const _tmp$3 = Math.imul(299, base >>> 0 < _tmp$2.length ? _tmp$2[base] : $oob()) | 0;
+      const _tmp$4 = self.data;
+      const _tmp$5 = base + 1 | 0;
+      const _tmp$6 = _tmp$3 + (Math.imul(587, _tmp$5 >>> 0 < _tmp$4.length ? _tmp$4[_tmp$5] : $oob()) | 0) | 0;
+      const _tmp$7 = self.data;
+      const _tmp$8 = base + 2 | 0;
+      const y = (_tmp$6 + (Math.imul(114, _tmp$8 >>> 0 < _tmp$7.length ? _tmp$7[_tmp$8] : $oob()) | 0) | 0) / 1000 | 0;
+      if (p >>> 0 < luma.length) {
+        luma[p] = y & 255;
+      } else {
+        $oob();
+      }
+      _tmp = p + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _env = { _0: out, _1: outer, _2: self, _3: middle };
+  const _env$2 = { _0: self, _1: luma, _2: _env };
+  const _bind$2 = self.height - 1 | 0;
+  let _tmp$2 = 1;
+  while (true) {
+    const y = _tmp$2;
+    if (y < _bind$2) {
+      const row = Math.imul(y, self.width) | 0;
+      const above = row - self.width | 0;
+      const below = row + self.width | 0;
+      const _bind$3 = self.width - 1 | 0;
+      let _tmp$3 = 1;
+      while (true) {
+        const x = _tmp$3;
+        if (x < _bind$3) {
+          const _tmp$4 = Math.imul(row + x | 0, 4) | 0;
+          const _tmp$5 = (above + x | 0) - 1 | 0;
+          const _tmp$6 = _tmp$5 >>> 0 < luma.length ? luma[_tmp$5] : $oob();
+          const _tmp$7 = above + x | 0;
+          const _tmp$8 = _tmp$7 >>> 0 < luma.length ? luma[_tmp$7] : $oob();
+          const _tmp$9 = (above + x | 0) + 1 | 0;
+          const _tmp$10 = _tmp$9 >>> 0 < luma.length ? luma[_tmp$9] : $oob();
+          const _tmp$11 = (row + x | 0) - 1 | 0;
+          const _tmp$12 = _tmp$11 >>> 0 < luma.length ? luma[_tmp$11] : $oob();
+          const _tmp$13 = (row + x | 0) + 1 | 0;
+          const _tmp$14 = _tmp$13 >>> 0 < luma.length ? luma[_tmp$13] : $oob();
+          const _tmp$15 = (below + x | 0) - 1 | 0;
+          const _tmp$16 = _tmp$15 >>> 0 < luma.length ? luma[_tmp$15] : $oob();
+          const _tmp$17 = below + x | 0;
+          const _tmp$18 = _tmp$17 >>> 0 < luma.length ? luma[_tmp$17] : $oob();
+          const _tmp$19 = (below + x | 0) + 1 | 0;
+          _M0MP270717lee10pixelforge5Image15gradient__edgesN15write__gradientS12655(_env, _tmp$4, _tmp$6, _tmp$8, _tmp$10, _tmp$12, _tmp$14, _tmp$16, _tmp$18, _tmp$19 >>> 0 < luma.length ? luma[_tmp$19] : $oob());
+          _tmp$3 = x + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _tmp$2 = y + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$3 = self.width;
+  let _tmp$3 = 0;
+  while (true) {
+    const x = _tmp$3;
+    if (x < _bind$3) {
+      _M0MP270717lee10pixelforge5Image15gradient__edgesN13write__borderS12656(_env$2, x, 0);
+      _tmp$3 = x + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (self.height > 1) {
+    const _bind$4 = self.width;
+    let _tmp$4 = 0;
+    while (true) {
+      const x = _tmp$4;
+      if (x < _bind$4) {
+        _M0MP270717lee10pixelforge5Image15gradient__edgesN13write__borderS12656(_env$2, x, self.height - 1 | 0);
+        _tmp$4 = x + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _bind$5 = self.height - 1 | 0;
+    let _tmp$5 = 1;
+    while (true) {
+      const y = _tmp$5;
+      if (y < _bind$5) {
+        _M0MP270717lee10pixelforge5Image15gradient__edgesN13write__borderS12656(_env$2, 0, y);
+        if (self.width > 1) {
+          _M0MP270717lee10pixelforge5Image15gradient__edgesN13write__borderS12656(_env$2, self.width - 1 | 0, y);
+        }
+        _tmp$5 = y + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  return out;
+}
+function _M0MP270717lee10pixelforge5Image6scharr(self) {
+  return _M0MP270717lee10pixelforge5Image15gradient__edges(self, 3, 10);
+}
+function _M0MP270717lee10pixelforge5Image16sepia__in__place(self) {
+  const _bind = _M0MP270717lee10pixelforge5Image12pixel__count(self);
+  let _tmp = 0;
+  while (true) {
+    const p = _tmp;
+    if (p < _bind) {
+      const base = Math.imul(p, 4) | 0;
+      const _tmp$2 = self.data;
+      const r = base >>> 0 < _tmp$2.length ? _tmp$2[base] : $oob();
+      const _tmp$3 = self.data;
+      const _tmp$4 = base + 1 | 0;
+      const g = _tmp$4 >>> 0 < _tmp$3.length ? _tmp$3[_tmp$4] : $oob();
+      const _tmp$5 = self.data;
+      const _tmp$6 = base + 2 | 0;
+      const b = _tmp$6 >>> 0 < _tmp$5.length ? _tmp$5[_tmp$6] : $oob();
+      const _tmp$7 = self.data;
+      const _p = (((Math.imul(393, r) | 0) + (Math.imul(769, g) | 0) | 0) + (Math.imul(189, b) | 0) | 0) / 1000 | 0;
+      if (base >>> 0 < _tmp$7.length) {
+        _tmp$7[base] = _p < 0 ? 0 : _p > 255 ? 255 : _p & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$8 = self.data;
+      const _tmp$9 = base + 1 | 0;
+      const _p$2 = (((Math.imul(349, r) | 0) + (Math.imul(686, g) | 0) | 0) + (Math.imul(168, b) | 0) | 0) / 1000 | 0;
+      if (_tmp$9 >>> 0 < _tmp$8.length) {
+        _tmp$8[_tmp$9] = _p$2 < 0 ? 0 : _p$2 > 255 ? 255 : _p$2 & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$10 = self.data;
+      const _tmp$11 = base + 2 | 0;
+      const _p$3 = (((Math.imul(272, r) | 0) + (Math.imul(534, g) | 0) | 0) + (Math.imul(131, b) | 0) | 0) / 1000 | 0;
+      if (_tmp$11 >>> 0 < _tmp$10.length) {
+        _tmp$10[_tmp$11] = _p$3 < 0 ? 0 : _p$3 > 255 ? 255 : _p$3 & 255;
+      } else {
+        $oob();
+      }
+      _tmp = p + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return self;
+}
+function _M0MP270717lee10pixelforge5Image5sepia(self) {
+  return _M0MP270717lee10pixelforge5Image16sepia__in__place(_M0MP270717lee10pixelforge5Image4copy(self));
+}
+function _M0MP270717lee10pixelforge5Image7sharpenN16write__sharpenedS12727(_env, base, top, left, right, bottom) {
+  const out = _env._1;
+  const self = _env._0;
+  const _tmp = out.data;
+  const _tmp$2 = self.data;
+  const _tmp$3 = Math.imul(base >>> 0 < _tmp$2.length ? _tmp$2[base] : $oob(), 5) | 0;
+  const _tmp$4 = self.data;
+  const _tmp$5 = _tmp$3 - (top >>> 0 < _tmp$4.length ? _tmp$4[top] : $oob()) | 0;
+  const _tmp$6 = self.data;
+  const _tmp$7 = _tmp$5 - (bottom >>> 0 < _tmp$6.length ? _tmp$6[bottom] : $oob()) | 0;
+  const _tmp$8 = self.data;
+  const _tmp$9 = _tmp$7 - (left >>> 0 < _tmp$8.length ? _tmp$8[left] : $oob()) | 0;
+  const _tmp$10 = self.data;
+  const _p = _tmp$9 - (right >>> 0 < _tmp$10.length ? _tmp$10[right] : $oob()) | 0;
+  if (base >>> 0 < _tmp.length) {
+    _tmp[base] = _p < 0 ? 0 : _p > 255 ? 255 : _p & 255;
+  } else {
+    $oob();
+  }
+  const _tmp$11 = out.data;
+  const _tmp$12 = base + 1 | 0;
+  const _tmp$13 = self.data;
+  const _tmp$14 = base + 1 | 0;
+  const _tmp$15 = Math.imul(_tmp$14 >>> 0 < _tmp$13.length ? _tmp$13[_tmp$14] : $oob(), 5) | 0;
+  const _tmp$16 = self.data;
+  const _tmp$17 = top + 1 | 0;
+  const _tmp$18 = _tmp$15 - (_tmp$17 >>> 0 < _tmp$16.length ? _tmp$16[_tmp$17] : $oob()) | 0;
+  const _tmp$19 = self.data;
+  const _tmp$20 = bottom + 1 | 0;
+  const _tmp$21 = _tmp$18 - (_tmp$20 >>> 0 < _tmp$19.length ? _tmp$19[_tmp$20] : $oob()) | 0;
+  const _tmp$22 = self.data;
+  const _tmp$23 = left + 1 | 0;
+  const _tmp$24 = _tmp$21 - (_tmp$23 >>> 0 < _tmp$22.length ? _tmp$22[_tmp$23] : $oob()) | 0;
+  const _tmp$25 = self.data;
+  const _tmp$26 = right + 1 | 0;
+  const _p$2 = _tmp$24 - (_tmp$26 >>> 0 < _tmp$25.length ? _tmp$25[_tmp$26] : $oob()) | 0;
+  if (_tmp$12 >>> 0 < _tmp$11.length) {
+    _tmp$11[_tmp$12] = _p$2 < 0 ? 0 : _p$2 > 255 ? 255 : _p$2 & 255;
+  } else {
+    $oob();
+  }
+  const _tmp$27 = out.data;
+  const _tmp$28 = base + 2 | 0;
+  const _tmp$29 = self.data;
+  const _tmp$30 = base + 2 | 0;
+  const _tmp$31 = Math.imul(_tmp$30 >>> 0 < _tmp$29.length ? _tmp$29[_tmp$30] : $oob(), 5) | 0;
+  const _tmp$32 = self.data;
+  const _tmp$33 = top + 2 | 0;
+  const _tmp$34 = _tmp$31 - (_tmp$33 >>> 0 < _tmp$32.length ? _tmp$32[_tmp$33] : $oob()) | 0;
+  const _tmp$35 = self.data;
+  const _tmp$36 = bottom + 2 | 0;
+  const _tmp$37 = _tmp$34 - (_tmp$36 >>> 0 < _tmp$35.length ? _tmp$35[_tmp$36] : $oob()) | 0;
+  const _tmp$38 = self.data;
+  const _tmp$39 = left + 2 | 0;
+  const _tmp$40 = _tmp$37 - (_tmp$39 >>> 0 < _tmp$38.length ? _tmp$38[_tmp$39] : $oob()) | 0;
+  const _tmp$41 = self.data;
+  const _tmp$42 = right + 2 | 0;
+  const _p$3 = _tmp$40 - (_tmp$42 >>> 0 < _tmp$41.length ? _tmp$41[_tmp$42] : $oob()) | 0;
+  if (_tmp$28 >>> 0 < _tmp$27.length) {
+    _tmp$27[_tmp$28] = _p$3 < 0 ? 0 : _p$3 > 255 ? 255 : _p$3 & 255;
+  } else {
+    $oob();
+  }
+  const _tmp$43 = out.data;
+  const _tmp$44 = base + 3 | 0;
+  const _tmp$45 = self.data;
+  const _tmp$46 = base + 3 | 0;
+  if (_tmp$44 >>> 0 < _tmp$43.length) {
+    _tmp$43[_tmp$44] = _tmp$46 >>> 0 < _tmp$45.length ? _tmp$45[_tmp$46] : $oob();
+  } else {
+    $oob();
+  }
+}
+function _M0MP270717lee10pixelforge5Image7sharpenN13write__borderS12728(_env, x, y) {
+  const _env$2 = _env._1;
+  const self = _env._0;
+  const base = Math.imul((Math.imul(y, self.width) | 0) + x | 0, 4) | 0;
+  const _p = y - 1 | 0;
+  const _p$2 = self.height;
+  const top = Math.imul((Math.imul(_p < 0 ? 0 : _p >= _p$2 ? _p$2 - 1 | 0 : _p, self.width) | 0) + x | 0, 4) | 0;
+  const _p$3 = y + 1 | 0;
+  const _p$4 = self.height;
+  const bottom = Math.imul((Math.imul(_p$3 < 0 ? 0 : _p$3 >= _p$4 ? _p$4 - 1 | 0 : _p$3, self.width) | 0) + x | 0, 4) | 0;
+  const _tmp = Math.imul(y, self.width) | 0;
+  const _p$5 = x - 1 | 0;
+  const _p$6 = self.width;
+  const left = Math.imul(_tmp + (_p$5 < 0 ? 0 : _p$5 >= _p$6 ? _p$6 - 1 | 0 : _p$5) | 0, 4) | 0;
+  const _tmp$2 = Math.imul(y, self.width) | 0;
+  const _p$7 = x + 1 | 0;
+  const _p$8 = self.width;
+  const right = Math.imul(_tmp$2 + (_p$7 < 0 ? 0 : _p$7 >= _p$8 ? _p$8 - 1 | 0 : _p$7) | 0, 4) | 0;
+  _M0MP270717lee10pixelforge5Image7sharpenN16write__sharpenedS12727(_env$2, base, top, left, right, bottom);
+}
+function _M0MP270717lee10pixelforge5Image7sharpen(self) {
+  const out = _M0MP270717lee10pixelforge5Image3new(self.width, self.height);
+  if (self.width === 0 || self.height === 0) {
+    return out;
+  }
+  const stride = Math.imul(self.width, 4) | 0;
+  const _env = { _0: self, _1: out };
+  const _env$2 = { _0: self, _1: _env };
+  const _bind = self.height - 1 | 0;
+  let _tmp = 1;
   while (true) {
     const y = _tmp;
     if (y < _bind) {
-      const _bind$2 = self.width;
-      let _tmp$2 = 0;
+      const _bind$2 = self.width - 1 | 0;
+      let _tmp$2 = 1;
       while (true) {
         const x = _tmp$2;
         if (x < _bind$2) {
-          let sx = 0;
-          let sy = 0;
-          let _tmp$3 = 0;
-          while (true) {
-            const ky = _tmp$3;
-            if (ky < 3) {
-              let _tmp$4 = 0;
-              while (true) {
-                const kx = _tmp$4;
-                if (kx < 3) {
-                  const _p = (x + kx | 0) - 1 | 0;
-                  const _p$2 = self.width;
-                  const px = _p < 0 ? 0 : _p >= _p$2 ? _p$2 - 1 | 0 : _p;
-                  const _p$3 = (y + ky | 0) - 1 | 0;
-                  const _p$4 = self.height;
-                  const py = _p$3 < 0 ? 0 : _p$3 >= _p$4 ? _p$4 - 1 | 0 : _p$3;
-                  const base = Math.imul((Math.imul(py, self.width) | 0) + px | 0, 4) | 0;
-                  const _tmp$5 = gray.data;
-                  const lum = base >>> 0 < _tmp$5.length ? _tmp$5[base] : $oob();
-                  const k = (Math.imul(ky, 3) | 0) + kx | 0;
-                  const _tmp$6 = sx;
-                  if (k < 0 || k >= gx.len) {
-                    $panic();
-                  }
-                  sx = _tmp$6 + (Math.imul(lum, gx.buf[k]) | 0) | 0;
-                  const _tmp$7 = sy;
-                  if (k < 0 || k >= gy.len) {
-                    $panic();
-                  }
-                  sy = _tmp$7 + (Math.imul(lum, gy.buf[k]) | 0) | 0;
-                  _tmp$4 = kx + 1 | 0;
-                  continue;
-                } else {
-                  break;
-                }
-              }
-              _tmp$3 = ky + 1 | 0;
-              continue;
-            } else {
-              break;
-            }
-          }
-          const _p = sx;
-          const _tmp$4 = _p < 0 ? -_p | 0 : _p;
-          const _p$2 = sy;
-          const _p$3 = _tmp$4 + (_p$2 < 0 ? -_p$2 | 0 : _p$2) | 0;
-          const v = _p$3 < 0 ? 0 : _p$3 > 255 ? 255 : _p$3 & 255;
           const base = Math.imul((Math.imul(y, self.width) | 0) + x | 0, 4) | 0;
-          const _tmp$5 = out.data;
-          if (base >>> 0 < _tmp$5.length) {
-            _tmp$5[base] = v;
-          } else {
-            $oob();
-          }
-          const _tmp$6 = out.data;
-          const _tmp$7 = base + 1 | 0;
-          if (_tmp$7 >>> 0 < _tmp$6.length) {
-            _tmp$6[_tmp$7] = v;
-          } else {
-            $oob();
-          }
-          const _tmp$8 = out.data;
-          const _tmp$9 = base + 2 | 0;
-          if (_tmp$9 >>> 0 < _tmp$8.length) {
-            _tmp$8[_tmp$9] = v;
-          } else {
-            $oob();
-          }
-          const _tmp$10 = out.data;
-          const _tmp$11 = base + 3 | 0;
-          const _tmp$12 = self.data;
-          const _tmp$13 = base + 3 | 0;
-          if (_tmp$11 >>> 0 < _tmp$10.length) {
-            _tmp$10[_tmp$11] = _tmp$13 >>> 0 < _tmp$12.length ? _tmp$12[_tmp$13] : $oob();
-          } else {
-            $oob();
-          }
+          _M0MP270717lee10pixelforge5Image7sharpenN16write__sharpenedS12727(_env, base, base - stride | 0, base - 4 | 0, base + 4 | 0, base + stride | 0);
           _tmp$2 = x + 1 | 0;
           continue;
         } else {
@@ -39462,42 +41061,104 @@ function _M0MP270717lee10pixelforge5Image15gradient__edges(self, gx, gy) {
       break;
     }
   }
+  const _bind$2 = self.width;
+  let _tmp$2 = 0;
+  while (true) {
+    const x = _tmp$2;
+    if (x < _bind$2) {
+      _M0MP270717lee10pixelforge5Image7sharpenN13write__borderS12728(_env$2, x, 0);
+      _tmp$2 = x + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (self.height > 1) {
+    const _bind$3 = self.width;
+    let _tmp$3 = 0;
+    while (true) {
+      const x = _tmp$3;
+      if (x < _bind$3) {
+        _M0MP270717lee10pixelforge5Image7sharpenN13write__borderS12728(_env$2, x, self.height - 1 | 0);
+        _tmp$3 = x + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _bind$4 = self.height - 1 | 0;
+    let _tmp$4 = 1;
+    while (true) {
+      const y = _tmp$4;
+      if (y < _bind$4) {
+        _M0MP270717lee10pixelforge5Image7sharpenN13write__borderS12728(_env$2, 0, y);
+        if (self.width > 1) {
+          _M0MP270717lee10pixelforge5Image7sharpenN13write__borderS12728(_env$2, self.width - 1 | 0, y);
+        }
+        _tmp$4 = y + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
   return out;
 }
-function _M0MP270717lee10pixelforge5Image6scharr(self) {
-  return _M0MP270717lee10pixelforge5Image15gradient__edges(self, new _M0TPB5ArrayGiE([-3, 0, 3, -10, 0, 10, -3, 0, 3], 9), new _M0TPB5ArrayGiE([-3, -10, -3, 0, 0, 0, 3, 10, 3], 9));
-}
-function _M0MP270717lee10pixelforge5Image16sepia__in__place(self) {
-  return _M0MP270717lee10pixelforge5Image19map__rgb__in__place(self, (r, g, b) => {
-    const nr = (((Math.imul(393, r) | 0) + (Math.imul(769, g) | 0) | 0) + (Math.imul(189, b) | 0) | 0) / 1000 | 0;
-    const ng = (((Math.imul(349, r) | 0) + (Math.imul(686, g) | 0) | 0) + (Math.imul(168, b) | 0) | 0) / 1000 | 0;
-    const nb = (((Math.imul(272, r) | 0) + (Math.imul(534, g) | 0) | 0) + (Math.imul(131, b) | 0) | 0) / 1000 | 0;
-    return { _0: nr, _1: ng, _2: nb };
-  });
-}
-function _M0MP270717lee10pixelforge5Image5sepia(self) {
-  return _M0MP270717lee10pixelforge5Image16sepia__in__place(_M0MP270717lee10pixelforge5Image4copy(self));
-}
-function _M0MP270717lee10pixelforge6Kernel7sharpen() {
-  return _M0MP270717lee10pixelforge6Kernel3new(3, new _M0TPB5ArrayGdE([0, -1, 0, -1, 5, -1, 0, -1, 0], 9), 1, 0);
-}
-function _M0MP270717lee10pixelforge5Image7sharpen(self) {
-  return _M0MP270717lee10pixelforge5Image8convolve(self, _M0MP270717lee10pixelforge6Kernel7sharpen());
-}
 function _M0MP270717lee10pixelforge5Image5sobel(self) {
-  return _M0MP270717lee10pixelforge5Image15gradient__edges(self, new _M0TPB5ArrayGiE([-1, 0, 1, -2, 0, 2, -1, 0, 1], 9), new _M0TPB5ArrayGiE([-1, -2, -1, 0, 0, 0, 1, 2, 1], 9));
+  return _M0MP270717lee10pixelforge5Image15gradient__edges(self, 1, 2);
 }
 function _M0MP270717lee10pixelforge5Image20threshold__in__place(self, level) {
-  return _M0MP270717lee10pixelforge5Image19map__rgb__in__place(self, (r, g, b) => {
-    const y = (((Math.imul(299, r) | 0) + (Math.imul(587, g) | 0) | 0) + (Math.imul(114, b) | 0) | 0) / 1000 | 0;
-    const v = y >= level ? 255 : 0;
-    return { _0: v, _1: v, _2: v };
-  });
+  const _bind = _M0MP270717lee10pixelforge5Image12pixel__count(self);
+  let _tmp = 0;
+  while (true) {
+    const p = _tmp;
+    if (p < _bind) {
+      const base = Math.imul(p, 4) | 0;
+      const _tmp$2 = self.data;
+      const r = base >>> 0 < _tmp$2.length ? _tmp$2[base] : $oob();
+      const _tmp$3 = self.data;
+      const _tmp$4 = base + 1 | 0;
+      const g = _tmp$4 >>> 0 < _tmp$3.length ? _tmp$3[_tmp$4] : $oob();
+      const _tmp$5 = self.data;
+      const _tmp$6 = base + 2 | 0;
+      const b = _tmp$6 >>> 0 < _tmp$5.length ? _tmp$5[_tmp$6] : $oob();
+      const y = (((Math.imul(299, r) | 0) + (Math.imul(587, g) | 0) | 0) + (Math.imul(114, b) | 0) | 0) / 1000 | 0;
+      const v = y >= level ? 255 : 0;
+      const _tmp$7 = self.data;
+      if (base >>> 0 < _tmp$7.length) {
+        _tmp$7[base] = v & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$8 = self.data;
+      const _tmp$9 = base + 1 | 0;
+      if (_tmp$9 >>> 0 < _tmp$8.length) {
+        _tmp$8[_tmp$9] = v & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$10 = self.data;
+      const _tmp$11 = base + 2 | 0;
+      if (_tmp$11 >>> 0 < _tmp$10.length) {
+        _tmp$10[_tmp$11] = v & 255;
+      } else {
+        $oob();
+      }
+      _tmp = p + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return self;
 }
 function _M0MP270717lee10pixelforge5Image9threshold(self, level) {
   return _M0MP270717lee10pixelforge5Image20threshold__in__place(_M0MP270717lee10pixelforge5Image4copy(self), level);
 }
 function _M0MP270717lee10pixelforge5Image19vignette__in__place(self, strength) {
+  if (self.width === 0 || self.height === 0) {
+    return self;
+  }
   const s = strength < 0 ? 0 : strength > 1 ? 1 : strength;
   const cx = ((self.width - 1 | 0) + 0) / 2;
   const cy = ((self.height - 1 | 0) + 0) / 2;
@@ -39730,30 +41391,149 @@ function _M0MP270717lee10pixelforge5Image35apply__filter__owned__or__in__place(s
 function _M0MP270717lee10pixelforge5Image20apply__filter__owned(self, filter_id, amount) {
   return _M0MP270717lee10pixelforge5Image35apply__filter__owned__or__in__place(self, filter_id, amount, false);
 }
-function _M0MP270717lee10pixelforge8Pipeline5apply(self, image) {
-  let out = _M0MP270717lee10pixelforge5Image4copy(image);
-  const _bind = self.operations;
-  const _bind$2 = _bind.len;
-  const _bind$3 = _bind.buf;
+function _M0MP270717lee10pixelforge5Image29invert__brightness__in__place(self, delta) {
+  const _bind = _M0MP270717lee10pixelforge5Image12pixel__count(self);
   let _tmp = 0;
   while (true) {
-    const _ = _tmp;
-    if (_ < _bind$2) {
-      const filter = _bind$3[_];
-      const _bind$4 = _M0MP270717lee10pixelforge6Filter8dispatch(filter);
-      const _filter_id = _bind$4._0;
-      const _amount = _bind$4._1;
-      out = _M0MP270717lee10pixelforge5Image20apply__filter__owned(out, _filter_id, _amount);
-      _tmp = _ + 1 | 0;
+    const p = _tmp;
+    if (p < _bind) {
+      const base = Math.imul(p, 4) | 0;
+      const _tmp$2 = self.data;
+      const _tmp$3 = self.data;
+      const _p = (255 - (base >>> 0 < _tmp$3.length ? _tmp$3[base] : $oob()) | 0) + delta | 0;
+      if (base >>> 0 < _tmp$2.length) {
+        _tmp$2[base] = _p < 0 ? 0 : _p > 255 ? 255 : _p & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$4 = self.data;
+      const _tmp$5 = base + 1 | 0;
+      const _tmp$6 = self.data;
+      const _tmp$7 = base + 1 | 0;
+      const _p$2 = (255 - (_tmp$7 >>> 0 < _tmp$6.length ? _tmp$6[_tmp$7] : $oob()) | 0) + delta | 0;
+      if (_tmp$5 >>> 0 < _tmp$4.length) {
+        _tmp$4[_tmp$5] = _p$2 < 0 ? 0 : _p$2 > 255 ? 255 : _p$2 & 255;
+      } else {
+        $oob();
+      }
+      const _tmp$8 = self.data;
+      const _tmp$9 = base + 2 | 0;
+      const _tmp$10 = self.data;
+      const _tmp$11 = base + 2 | 0;
+      const _p$3 = (255 - (_tmp$11 >>> 0 < _tmp$10.length ? _tmp$10[_tmp$11] : $oob()) | 0) + delta | 0;
+      if (_tmp$9 >>> 0 < _tmp$8.length) {
+        _tmp$8[_tmp$9] = _p$3 < 0 ? 0 : _p$3 > 255 ? 255 : _p$3 & 255;
+      } else {
+        $oob();
+      }
+      _tmp = p + 1 | 0;
       continue;
     } else {
       break;
     }
   }
+  return self;
+}
+function _M0MP270717lee10pixelforge8Pipeline5apply(self, image) {
+  let out = image;
+  let owned = false;
+  let i = 0;
+  while (true) {
+    if (i < self.operations.len) {
+      const _bind = self.operations;
+      const _bind$2 = i;
+      if (_bind$2 < 0 || _bind$2 >= _bind.len) {
+        $panic();
+      }
+      const filter = _bind.buf[_bind$2];
+      if ((i + 1 | 0) < self.operations.len) {
+        const _bind$3 = self.operations;
+        const _bind$4 = i + 1 | 0;
+        if (_bind$4 < 0 || _bind$4 >= _bind$3.len) {
+          $panic();
+        }
+        const _bind$5 = _M0MP270717lee10pixelforge6Filter25invert__brightness__delta(filter, _bind$3.buf[_bind$4]);
+        if (_bind$5 === undefined) {
+        } else {
+          const _Some = _bind$5;
+          const _delta = _Some;
+          if (!owned) {
+            out = _M0MP270717lee10pixelforge5Image4copy(out);
+            owned = true;
+          }
+          out = _M0MP270717lee10pixelforge5Image29invert__brightness__in__place(out, _delta);
+          i = i + 2 | 0;
+          continue;
+        }
+      }
+      const _bind$3 = _M0MP270717lee10pixelforge6Filter8dispatch(filter);
+      const _filter_id = _bind$3._0;
+      const _amount = _bind$3._1;
+      if (_M0MP270717lee10pixelforge6Filter7rebinds(filter)) {
+        out = _M0MP270717lee10pixelforge5Image17apply__filter__id(out, _filter_id, _amount);
+        owned = true;
+      } else {
+        if (!owned) {
+          out = _M0MP270717lee10pixelforge5Image4copy(out);
+          owned = true;
+        }
+        out = _M0MP270717lee10pixelforge5Image20apply__filter__owned(out, _filter_id, _amount);
+      }
+      i = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (!owned) {
+    out = _M0MP270717lee10pixelforge5Image4copy(out);
+  }
   return out;
 }
-function _M0MP270717lee10pixelforge5Image24apply__filter__in__place(self, filter_id, amount) {
-  return _M0MP270717lee10pixelforge5Image35apply__filter__owned__or__in__place(self, filter_id, amount, true);
+function _M0MP270717lee10pixelforge8Pipeline16apply__in__place(self, image) {
+  let scratch = image;
+  let copy_back = false;
+  let i = 0;
+  while (true) {
+    if (i < self.operations.len) {
+      const _bind = self.operations;
+      const _bind$2 = i;
+      if (_bind$2 < 0 || _bind$2 >= _bind.len) {
+        $panic();
+      }
+      const filter = _bind.buf[_bind$2];
+      if ((i + 1 | 0) < self.operations.len) {
+        const _bind$3 = self.operations;
+        const _bind$4 = i + 1 | 0;
+        if (_bind$4 < 0 || _bind$4 >= _bind$3.len) {
+          $panic();
+        }
+        const _bind$5 = _M0MP270717lee10pixelforge6Filter25invert__brightness__delta(filter, _bind$3.buf[_bind$4]);
+        if (_bind$5 === undefined) {
+        } else {
+          const _Some = _bind$5;
+          const _delta = _Some;
+          scratch = _M0MP270717lee10pixelforge5Image29invert__brightness__in__place(scratch, _delta);
+          i = i + 2 | 0;
+          continue;
+        }
+      }
+      const _bind$3 = _M0MP270717lee10pixelforge6Filter8dispatch(filter);
+      const _filter_id = _bind$3._0;
+      const _amount = _bind$3._1;
+      const rebinds = _M0MP270717lee10pixelforge6Filter7rebinds(filter);
+      copy_back = copy_back || rebinds;
+      scratch = _M0MP270717lee10pixelforge5Image20apply__filter__owned(scratch, _filter_id, _amount);
+      i = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return copy_back ? _M0MP270717lee10pixelforge5Image18copy__pixels__from(image, scratch) : image;
+}
+function _M0MP270717lee10pixelforge5Image26apply__pipeline__in__place(self, pipeline) {
+  return _M0MP270717lee10pixelforge8Pipeline16apply__in__place(pipeline, self);
 }
 function _M0MP270717lee10pixelforge5Image15apply__pipeline(self, pipeline) {
   return _M0MP270717lee10pixelforge8Pipeline5apply(pipeline, self);
@@ -39873,6 +41653,82 @@ function _M0MP270717lee10pixelforge13AvifAnimation9frame__at(self, index) {
 function _M0FP370717lee10pixelforge3web13apply__filter(data, width, height, filter_id, amount) {
   return _M0MP270717lee10pixelforge5Image17apply__filter__id(_M0MP270717lee10pixelforge5Image11from__bytes(width, height, data), filter_id, amount).data;
 }
+function _M0FP370717lee10pixelforge3web16pipeline__filter(filter_id, amount) {
+  switch (filter_id) {
+    case 0: {
+      return _M0DTP270717lee10pixelforge6Filter9Grayscale__;
+    }
+    case 1: {
+      return _M0DTP270717lee10pixelforge6Filter6Invert__;
+    }
+    case 2: {
+      return new _M0DTP270717lee10pixelforge6Filter10Brightness(_M0MPC16double6Double7to__int(amount));
+    }
+    case 3: {
+      return new _M0DTP270717lee10pixelforge6Filter8Contrast(amount);
+    }
+    case 4: {
+      return _M0DTP270717lee10pixelforge6Filter4Blur__;
+    }
+    case 5: {
+      return _M0DTP270717lee10pixelforge6Filter7Sharpen__;
+    }
+    case 6: {
+      return _M0DTP270717lee10pixelforge6Filter6Emboss__;
+    }
+    case 7: {
+      return _M0DTP270717lee10pixelforge6Filter5Edges__;
+    }
+    case 8: {
+      return _M0DTP270717lee10pixelforge6Filter5Sobel__;
+    }
+    case 9: {
+      return _M0DTP270717lee10pixelforge6Filter5Sepia__;
+    }
+    case 10: {
+      return new _M0DTP270717lee10pixelforge6Filter9Threshold(_M0MPC16double6Double7to__int(amount));
+    }
+    case 11: {
+      return new _M0DTP270717lee10pixelforge6Filter8Pixelate(_M0MPC16double6Double7to__int(amount));
+    }
+    case 12: {
+      return _M0DTP270717lee10pixelforge6Filter6Median__;
+    }
+    case 13: {
+      return _M0DTP270717lee10pixelforge6Filter17HistogramEqualize__;
+    }
+    case 14: {
+      return _M0DTP270717lee10pixelforge6Filter14FlipHorizontal__;
+    }
+    case 15: {
+      return _M0DTP270717lee10pixelforge6Filter12FlipVertical__;
+    }
+    case 16: {
+      return new _M0DTP270717lee10pixelforge6Filter9Posterize(_M0MPC16double6Double7to__int(amount));
+    }
+    case 17: {
+      return new _M0DTP270717lee10pixelforge6Filter5Gamma(amount);
+    }
+    case 18: {
+      return new _M0DTP270717lee10pixelforge6Filter8Vignette(amount);
+    }
+    case 19: {
+      return _M0DTP270717lee10pixelforge6Filter6Scharr__;
+    }
+    case 20: {
+      return new _M0DTP270717lee10pixelforge6Filter5Canny(_M0MPC16double6Double7to__int(amount));
+    }
+    case 21: {
+      return _M0DTP270717lee10pixelforge6Filter4Otsu__;
+    }
+    case 22: {
+      return _M0DTP270717lee10pixelforge6Filter10DitherMono__;
+    }
+    default: {
+      return undefined;
+    }
+  }
+}
 function _M0FP370717lee10pixelforge3web15apply__pipeline(data, width, height, filter_ids, amounts) {
   if (filter_ids.length !== amounts.length) {
     $panic("apply_pipeline: filter_ids and amounts must have equal length");
@@ -39883,108 +41739,17 @@ function _M0FP370717lee10pixelforge3web15apply__pipeline(data, width, height, fi
   while (true) {
     const i = _tmp;
     if (i < _bind) {
-      const _bind$2 = i >>> 0 < filter_ids.length ? filter_ids[i] : $oob();
+      const _bind$2 = _M0FP370717lee10pixelforge3web16pipeline__filter(i >>> 0 < filter_ids.length ? filter_ids[i] : $oob(), i >>> 0 < amounts.length ? amounts[i] : $oob());
       let filter;
-      switch (_bind$2) {
-        case 0: {
-          filter = _M0DTP270717lee10pixelforge6Filter9Grayscale__;
-          break;
-        }
-        case 1: {
-          filter = _M0DTP270717lee10pixelforge6Filter6Invert__;
-          break;
-        }
-        case 2: {
-          filter = new _M0DTP270717lee10pixelforge6Filter10Brightness(_M0MPC16double6Double7to__int(i >>> 0 < amounts.length ? amounts[i] : $oob()));
-          break;
-        }
-        case 3: {
-          filter = new _M0DTP270717lee10pixelforge6Filter8Contrast(i >>> 0 < amounts.length ? amounts[i] : $oob());
-          break;
-        }
-        case 4: {
-          filter = _M0DTP270717lee10pixelforge6Filter4Blur__;
-          break;
-        }
-        case 5: {
-          filter = _M0DTP270717lee10pixelforge6Filter7Sharpen__;
-          break;
-        }
-        case 6: {
-          filter = _M0DTP270717lee10pixelforge6Filter6Emboss__;
-          break;
-        }
-        case 7: {
-          filter = _M0DTP270717lee10pixelforge6Filter5Edges__;
-          break;
-        }
-        case 8: {
-          filter = _M0DTP270717lee10pixelforge6Filter5Sobel__;
-          break;
-        }
-        case 9: {
-          filter = _M0DTP270717lee10pixelforge6Filter5Sepia__;
-          break;
-        }
-        case 10: {
-          filter = new _M0DTP270717lee10pixelforge6Filter9Threshold(_M0MPC16double6Double7to__int(i >>> 0 < amounts.length ? amounts[i] : $oob()));
-          break;
-        }
-        case 11: {
-          filter = new _M0DTP270717lee10pixelforge6Filter8Pixelate(_M0MPC16double6Double7to__int(i >>> 0 < amounts.length ? amounts[i] : $oob()));
-          break;
-        }
-        case 12: {
-          filter = _M0DTP270717lee10pixelforge6Filter6Median__;
-          break;
-        }
-        case 13: {
-          filter = _M0DTP270717lee10pixelforge6Filter17HistogramEqualize__;
-          break;
-        }
-        case 14: {
-          filter = _M0DTP270717lee10pixelforge6Filter14FlipHorizontal__;
-          break;
-        }
-        case 15: {
-          filter = _M0DTP270717lee10pixelforge6Filter12FlipVertical__;
-          break;
-        }
-        case 16: {
-          filter = new _M0DTP270717lee10pixelforge6Filter9Posterize(_M0MPC16double6Double7to__int(i >>> 0 < amounts.length ? amounts[i] : $oob()));
-          break;
-        }
-        case 17: {
-          filter = new _M0DTP270717lee10pixelforge6Filter5Gamma(i >>> 0 < amounts.length ? amounts[i] : $oob());
-          break;
-        }
-        case 18: {
-          filter = new _M0DTP270717lee10pixelforge6Filter8Vignette(i >>> 0 < amounts.length ? amounts[i] : $oob());
-          break;
-        }
-        case 19: {
-          filter = _M0DTP270717lee10pixelforge6Filter6Scharr__;
-          break;
-        }
-        case 20: {
-          filter = new _M0DTP270717lee10pixelforge6Filter5Canny(_M0MPC16double6Double7to__int(i >>> 0 < amounts.length ? amounts[i] : $oob()));
-          break;
-        }
-        case 21: {
-          filter = _M0DTP270717lee10pixelforge6Filter4Otsu__;
-          break;
-        }
-        case 22: {
-          filter = _M0DTP270717lee10pixelforge6Filter10DitherMono__;
-          break;
-        }
-        default: {
-          const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-          const _p = "apply_pipeline: unknown filter id ";
-          _string_builder.val = `${_string_builder.val}${_p}`;
-          _M0MPB13StringBuilder13write__objectGiE(_string_builder, i >>> 0 < filter_ids.length ? filter_ids[i] : $oob());
-          filter = $panic(_string_builder.val);
-        }
+      if (_bind$2 === undefined) {
+        const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+        const _p = "apply_pipeline: unknown filter id ";
+        _string_builder.val = `${_string_builder.val}${_p}`;
+        _M0MPB13StringBuilder13write__objectGiE(_string_builder, i >>> 0 < filter_ids.length ? filter_ids[i] : $oob());
+        filter = $panic(_string_builder.val);
+      } else {
+        const _Some = _bind$2;
+        filter = _Some;
       }
       pipeline = _M0MP270717lee10pixelforge8Pipeline6append(pipeline, filter);
       _tmp = i + 1 | 0;
@@ -39999,20 +41764,26 @@ function _M0FP370717lee10pixelforge3web26apply__pipeline__in__place(data, width,
   if (filter_ids.length !== amounts.length) {
     $panic("apply_pipeline_in_place: filter_ids and amounts must have equal length");
   }
-  const image = _M0MP270717lee10pixelforge5Image11from__bytes(width, height, data);
+  let pipeline = _M0MP270717lee10pixelforge8Pipeline3new();
   const _bind = filter_ids.length;
   let _tmp = 0;
   while (true) {
     const i = _tmp;
     if (i < _bind) {
-      _M0MP270717lee10pixelforge5Image24apply__filter__in__place(image, i >>> 0 < filter_ids.length ? filter_ids[i] : $oob(), i >>> 0 < amounts.length ? amounts[i] : $oob());
+      const filter = _M0FP370717lee10pixelforge3web16pipeline__filter(i >>> 0 < filter_ids.length ? filter_ids[i] : $oob(), i >>> 0 < amounts.length ? amounts[i] : $oob());
+      if (filter === undefined) {
+      } else {
+        const _Some = filter;
+        const _value = _Some;
+        pipeline = _M0MP270717lee10pixelforge8Pipeline6append(pipeline, _value);
+      }
       _tmp = i + 1 | 0;
       continue;
     } else {
       break;
     }
   }
-  return image.data;
+  return _M0MP270717lee10pixelforge5Image26apply__pipeline__in__place(_M0MP270717lee10pixelforge5Image11from__bytes(width, height, data), pipeline).data;
 }
 function _M0FP370717lee10pixelforge3web11encode__png(data, width, height) {
   const bytes = _M0FP270717lee10pixelforge11png__encode(_M0MP270717lee10pixelforge5Image11from__bytes(width, height, data));

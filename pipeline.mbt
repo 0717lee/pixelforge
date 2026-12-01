@@ -64,6 +64,30 @@ fn Filter::dispatch(self : Filter) -> (Int, Double) {
 }
 
 ///|
+fn Filter::rebinds(self : Filter) -> Bool {
+  match self {
+    Blur
+    | Sharpen
+    | Emboss
+    | Edges
+    | Sobel
+    | Pixelate(_)
+    | Median
+    | Scharr
+    | Canny(_) => true
+    _ => false
+  }
+}
+
+///|
+fn Filter::invert_brightness_delta(self : Filter, next : Filter) -> Int? {
+  match (self, next) {
+    (Invert, Brightness(delta)) => Some(delta)
+    _ => None
+  }
+}
+
+///|
 /// An ordered, reusable sequence of image filters.
 ///
 /// `append` and `then` return a new pipeline and leave their receiver's
@@ -116,31 +140,84 @@ pub fn Pipeline::is_empty(self : Pipeline) -> Bool {
 }
 
 ///|
-/// Applies each operation in insertion order to one owned copy of `image`.
-/// The source remains unchanged; point operations and flips mutate the current
-/// buffer, while neighborhood operations rebind to their new result without
-/// copying it back.
+/// Applies each operation in insertion order to an owned working image.
+/// The source remains unchanged; neighborhood operations create the first owned
+/// result directly, while point operations and flips copy the source only when
+/// they first need to mutate it. Empty pipelines still return a deep copy.
 pub fn Pipeline::apply(self : Pipeline, image : Image) -> Image {
-  let mut out = image.copy()
-  for filter in self.operations {
+  let mut out = image
+  let mut owned = false
+  let mut i = 0
+  while i < self.operations.length() {
+    let filter = self.operations[i]
+    if i + 1 < self.operations.length() {
+      match filter.invert_brightness_delta(self.operations[i + 1]) {
+        Some(delta) => {
+          if !owned {
+            out = out.copy()
+            owned = true
+          }
+          out = out.invert_brightness_in_place(delta)
+          i = i + 2
+          continue
+        }
+        None => ()
+      }
+    }
     let (filter_id, amount) = filter.dispatch()
-    out = out.apply_filter_owned(filter_id, amount)
+    if filter.rebinds() {
+      out = out.apply_filter_id(filter_id, amount)
+      owned = true
+    } else {
+      if !owned {
+        out = out.copy()
+        owned = true
+      }
+      out = out.apply_filter_owned(filter_id, amount)
+    }
+    i = i + 1
+  }
+  if !owned {
+    out = out.copy()
   }
   out
 }
 
 ///|
-/// Applies each operation in insertion order directly to `image`'s owned
-/// buffer and returns the same image. Point operations and flips do not
-/// allocate a full-image result; neighborhood operations use one temporary
-/// result. An empty pipeline is an identity.
+/// Applies each operation in insertion order to an owned scratch image.
+/// Point operations and flips mutate the caller's buffer as they run;
+/// neighborhood operations rebind scratch. The final scratch is copied back
+/// once, preserving the caller's buffer identity. Empty and point-only
+/// pipelines do not add a full-image copy. If an operation aborts, direct
+/// writes already made to the caller buffer remain; scratch-only results are
+/// not partially copied back.
 pub fn Pipeline::apply_in_place(self : Pipeline, image : Image) -> Image {
-  let mut out = image
-  for filter in self.operations {
+  let mut scratch = image
+  let mut copy_back = false
+  let mut i = 0
+  while i < self.operations.length() {
+    let filter = self.operations[i]
+    if i + 1 < self.operations.length() {
+      match filter.invert_brightness_delta(self.operations[i + 1]) {
+        Some(delta) => {
+          scratch = scratch.invert_brightness_in_place(delta)
+          i = i + 2
+          continue
+        }
+        None => ()
+      }
+    }
     let (filter_id, amount) = filter.dispatch()
-    out = out.apply_filter_in_place(filter_id, amount)
+    let rebinds = filter.rebinds()
+    copy_back = copy_back || rebinds
+    scratch = scratch.apply_filter_owned(filter_id, amount)
+    i = i + 1
   }
-  out
+  if copy_back {
+    image.copy_pixels_from(scratch)
+  } else {
+    image
+  }
 }
 
 ///|

@@ -1,9 +1,9 @@
 # Releasing PixelForge
 
-This checkout documents **0.21.0**. Its source package, CLI, installation
-instructions and GitHub release use the same version. It adds owned/in-place
-pipeline execution and MoonAV1 AVIF animation decoding; do not overwrite old tags
-or reuse published package versions.
+This checkout documents **0.21.1**. Its source package, CLI, installation
+instructions and GitHub release use the same version. It keeps the public API
+unchanged and optimizes filters, pipelines, flips and adjacent operations; do not
+overwrite old tags or reuse published package versions.
 
 ## Prepare the release
 
@@ -25,9 +25,9 @@ or reuse published package versions.
 ## Publish and verify
 
 Publish the approved commit with `moon publish`, and create GitHub tag/release
-`v0.21.0` from the same commit. Use the release description below. After the
+`v0.21.1` from the same commit. Use the release description below. After the
 registry updates, verify its version label, README, generated API and a fresh
-`moon add 0717lee/pixelforge@0.21.0` quickstart. Confirm the GitHub release points
+`moon add 0717lee/pixelforge@0.21.1` quickstart. Confirm the GitHub release points
 to the approved commit and its CI is green. Update the release status in the
 handoff with the registry and release links.
 
@@ -36,7 +36,22 @@ should remain available. Publishing a new version updates the latest package
 documentation; editing `main` alone does not change the registry's published
 README.
 
-## 0.21.0 release description
+## 0.21.1 release description
+
+Title: **0.21.1 — faster filters and pipelines**
+
+This release keeps the public API and output bytes unchanged while optimizing
+point filters, median and neighborhood kernels, Sobel/Scharr, Canny, lazy
+ordinary pipelines, explicit in-place pipelines, direct-buffer flips and adjacent
+`Invert -> Brightness` fusion. Same-API alternating A/B measured 1.59-1.65x for
+ordinary point-only pipelines, 2.45-2.72x for ordinary neighborhood pipelines and
+1.59-2.53x for direct flips on the named workloads.
+
+It also documents the asymptotic lower bound for public horizontal flipping and
+adds empty, single-pixel, source-preservation and non-aliasing regression tests.
+See [OPTIMALITY](OPTIMALITY.md) for the exact output model and limits of the proof.
+
+## Historical 0.21.0 release description
 
 Title: **0.21.0 — owned pipelines and AVIF animation**
 

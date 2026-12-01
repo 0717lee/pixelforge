@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.21.1 (2026-12-01)
+
+### Performance
+
+- Replace median insertion sort with a fixed 19-comparator network and reuse neighborhood offsets.
+- Use integer separable sliding windows for 3x3 blur and a sparse five-point sharpen kernel.
+- Skip zero-weight taps and remove boundary clamps in generic convolution interiors.
+- Execute explicit in-place pipelines through owned scratch and copy back only once after neighborhood operations.
+- Use a single-channel luma plane and sparse integer formulas for Sobel/Scharr; reduce blur horizontal scratch to a three-row ring buffer.
+- Rework Canny around single-channel luma, packed gradient direction and fused NMS/threshold classification while preserving its oracle bytes.
+- Replace built-in point-filter RGB tuple callbacks with direct byte loops, including LUT writes for gamma, posterize and histogram equalization.
+- Inline the 19-comparator median network into local variables and remove its per-channel temporary array.
+- Traverse Canny NMS with explicit row/column coordinates instead of per-pixel division and modulo.
+- Add sparse integer interior fast paths for the emboss and Laplacian convenience kernels while retaining the generic border path.
+- Make ordinary pipelines lazy-copy: neighborhood filters create the first owned result directly, point filters copy only before their first mutation, and empty pipelines still deep-copy.
+- Third-round same-API A/B against the preserved second-round tree measured 1.59-1.65x for ordinary point-only pipelines, 1.65-1.70x for explicit in-place point-only pipelines, 2.45-2.72x for ordinary neighborhood pipelines and 2.14-2.58x for explicit in-place neighborhood pipelines, with byte-identical output.
+- Write public horizontal/vertical flips directly into a fresh output buffer, removing the initial full-image copy; direct A/B measured 1.59-2.53x.
+- Fuse adjacent Invert -> Brightness operations into one pixel pass while preserving intermediate clamping; focused A/B measured 1.17-1.19x.
+- Local A/B at 512/1024/2048 pixels measured about 1.8x point-filter and 1.3x neighborhood-chain speedups against the legacy copy-on-write loop in the first round. Same-API second-round comparisons were neutral at 512/1024 for point-only; at 2048 the ordinary pipeline measured 0.928x while explicit in-place measured 1.049x. Neighborhood chains improved about 1.3-1.5x for ordinary pipelines and 1.7-1.9x for explicit in-place pipelines, with byte-identical output.
+
+### Validation
+
+- wasm, wasm-gc, JavaScript and native: 308/308 tests pass on each target.
+- `moon info` reports no interface drift; WASM verification, Web artifact
+  reproducibility, documentation and package-content checks pass.
+- Prove that public horizontal flipping is Θ(4WH) time and space under the
+  independent, fully materialized RGBA output model; see [OPTIMALITY](docs/OPTIMALITY.md).
+
 ## 0.21.0 (2026-12-01)
 
 - Optimize ordinary `Pipeline::apply` with a private owned path: copy the

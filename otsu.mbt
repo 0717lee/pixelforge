@@ -76,9 +76,16 @@ pub fn Image::otsu(self : Image) -> Image {
 ///|
 fn Image::otsu_in_place(self : Image) -> Image {
   let t = self.otsu_threshold()
-  self.map_rgb_in_place(fn(r, g, b) {
+  for p in 0..<self.pixel_count() {
+    let base = p * 4
+    let r = self.data[base].to_int()
+    let g = self.data[base + 1].to_int()
+    let b = self.data[base + 2].to_int()
     let y = (299 * r + 587 * g + 114 * b) / 1000
     let v = if y > t { 255 } else { 0 }
-    (v, v, v)
-  })
+    self.data[base] = v.to_byte()
+    self.data[base + 1] = v.to_byte()
+    self.data[base + 2] = v.to_byte()
+  }
+  self
 }

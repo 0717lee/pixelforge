@@ -6,7 +6,7 @@
 
 PixelForge 是使用 MoonBit 编写的 RGBA8 图像处理库，提供滤镜、几何变换、绘图、分析和编解码，以及 native CLI 和浏览器 Playground。核心支持 JavaScript、wasm-gc 和 native；Playground 另提供线性内存 WebAssembly 引擎。
 
-**当前版本为 `0.21.0`。** 本版新增原地滤镜内核与一次性复制的普通 `Pipeline::apply`，并加入 MoonAV1 AVIF 动画解码和 Playground 播放控制；`avif_decode(bytes)` 与 CLI AVIF 输入转换继续基于 `0717lee/moonav1@0.2.3`，构建使用 `moonc 1.0.0-rc1+3c0520448`。从 `0.20.5` 升级前请阅读[迁移说明](docs/MIGRATION.md)；历史 GitHub `v1.0.0` 对应早期 `0.10.0` 包，不代表当前版本。版本历史见 [CHANGELOG](CHANGELOG.md)。
+**当前版本为 `0.21.1`。** 本版保持公开 API 不变，优化点/邻域滤镜、Canny、管线惰性复制、翻转与相邻运算融合，并补充水平翻转在独立完整物化 RGBA 输出模型下的 Θ(4WH) 最优性证明。`avif_decode(bytes)` 与 CLI AVIF 输入转换继续基于 `0717lee/moonav1@0.2.3`，构建使用 `moonc 1.0.0-rc1+3c0520448`。从 `0.21.0` 升级无需修改调用方；详见[迁移说明](docs/MIGRATION.md)与[最优性证明](docs/OPTIMALITY.md)。历史 GitHub `v1.0.0` 对应早期 `0.10.0` 包，不代表当前版本。版本历史见 [CHANGELOG](CHANGELOG.md)。
 
 开发工具链与激活方式见 [贡献指南](CONTRIBUTING.md)；CI 覆盖 wasm-gc、js、native 三目标。
 
@@ -17,7 +17,7 @@ PixelForge 是使用 MoonBit 编写的 RGBA8 图像处理库，提供滤镜、�
 ```sh
 moon new pixel-demo --user demo_user
 cd pixel-demo
-moon add 0717lee/pixelforge@0.21.0
+moon add 0717lee/pixelforge@0.21.1
 ```
 
 将 `cmd/main/moon.pkg` 设置为：
@@ -137,7 +137,7 @@ JS/WASM 的快慢取决于输入、滤镜、宿主和拷贝成本。页面对比
 node scripts/benchmark.mjs
 ```
 
-脚本对比旧 copy-on-write JS 管线、普通 `Pipeline::apply`、显式原地 JS 管线和 WASM，覆盖 point-only 与 neighborhood-heavy 两组负载，报告 Node/操作系统/CPU、固定输入与操作、预热/采样次数、median/p95 和 WASM 内存；先校验四引擎像素一致，再计时。2026-12-01 本机固定 512×512 样本的中位数：point-only 分别为 101.33、54.72、47.05、74.16 ms，neighborhood-heavy 分别为 205.00、196.89、215.79、131.41 ms。这些结果不代表浏览器性能，也不构成通用速度倍率。
+脚本对比旧 copy-on-write JS 管线、普通 `Pipeline::apply`、显式原地 JS 管线和 WASM，覆盖 point-only 与 neighborhood-heavy 两组负载，报告 Node/操作系统/CPU、固定输入与操作、预热/采样次数、median/p95 和 WASM 内存；先校验四引擎像素一致，再计时。2026-12-01 本机固定 512×512 样本的中位数：point-only 分别为 101.33、54.72、47.05、74.16 ms，neighborhood-heavy 分别为 205.00、196.89、215.79、131.41 ms。第一轮相对旧 copy-on-write 循环测得约 1.8× point-only 和 1.3× neighborhood-chain 加速，其中包含管线所有权优化；第二轮使用同一 API 对比，point-only 在 512/1024 基本持平；2048 的普通管线为 0.928×，显式原地管线为 1.049×。neighborhood-chain 的普通管线约 1.3–1.5×、显式原地管线约 1.7–1.9×，输出均逐字节一致。第三轮相对第二轮保留树，point-only 普通管线约 1.59–1.65×、显式原地管线约 1.65–1.70×，neighborhood 普通管线约 2.45–2.72×、显式原地管线约 2.14–2.58×，输出仍逐字节一致。第四轮公开 flip 直接写入目标缓冲，实测约 1.59–2.53×；相邻 Invert → Brightness 单遍融合约 1.17–1.19×。这些结果不代表浏览器性能，也不构成通用速度倍率。
 
 ## CLI
 

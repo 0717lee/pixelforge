@@ -18,12 +18,16 @@ pub fn Image::sepia(self : Image) -> Image {
 
 ///|
 fn Image::sepia_in_place(self : Image) -> Image {
-  self.map_rgb_in_place(fn(r, g, b) {
-    let nr = (393 * r + 769 * g + 189 * b) / 1000
-    let ng = (349 * r + 686 * g + 168 * b) / 1000
-    let nb = (272 * r + 534 * g + 131 * b) / 1000
-    (nr, ng, nb)
-  })
+  for p in 0..<self.pixel_count() {
+    let base = p * 4
+    let r = self.data[base].to_int()
+    let g = self.data[base + 1].to_int()
+    let b = self.data[base + 2].to_int()
+    self.data[base] = clamp_byte((393 * r + 769 * g + 189 * b) / 1000)
+    self.data[base + 1] = clamp_byte((349 * r + 686 * g + 168 * b) / 1000)
+    self.data[base + 2] = clamp_byte((272 * r + 534 * g + 131 * b) / 1000)
+  }
+  self
 }
 
 ///|
@@ -35,11 +39,18 @@ pub fn Image::threshold(self : Image, level : Int) -> Image {
 
 ///|
 fn Image::threshold_in_place(self : Image, level : Int) -> Image {
-  self.map_rgb_in_place(fn(r, g, b) {
+  for p in 0..<self.pixel_count() {
+    let base = p * 4
+    let r = self.data[base].to_int()
+    let g = self.data[base + 1].to_int()
+    let b = self.data[base + 2].to_int()
     let y = (299 * r + 587 * g + 114 * b) / 1000
     let v = if y >= level { 255 } else { 0 }
-    (v, v, v)
-  })
+    self.data[base] = v.to_byte()
+    self.data[base + 1] = v.to_byte()
+    self.data[base + 2] = v.to_byte()
+  }
+  self
 }
 
 ///|
@@ -87,43 +98,216 @@ pub fn Image::pixelate(self : Image, block : Int) -> Image {
 }
 
 ///|
-/// Median of the 3x3 neighborhood for one channel, via a tiny insertion sort.
-/// The median is robust to outliers, which is what makes it good at removing
-/// salt-and-pepper noise without the blurring a mean filter causes.
-fn median_channel(img : Image, x : Int, y : Int, ch : Int) -> Byte {
-  let vals = FixedArray::make(9, 0)
-  let mut k = 0
-  for dy in -1..<2 {
-    for dx in -1..<2 {
-      let sx = clamp_coord(x + dx, img.width)
-      let sy = clamp_coord(y + dy, img.height)
-      vals[k] = img.data[(sy * img.width + sx) * 4 + ch].to_int()
-      k = k + 1
-    }
+/// Median of nine integers through a 19-comparator sorting network. The
+/// middle element is fully sorted, so duplicate values need no special case.
+fn median9_locals(
+  v0 : Int,
+  v1 : Int,
+  v2 : Int,
+  v3 : Int,
+  v4 : Int,
+  v5 : Int,
+  v6 : Int,
+  v7 : Int,
+  v8 : Int,
+) -> Int {
+  let mut v0 = v0
+  let mut v1 = v1
+  let mut v2 = v2
+  let mut v3 = v3
+  let mut v4 = v4
+  let mut v5 = v5
+  let mut v6 = v6
+  let mut v7 = v7
+  let mut v8 = v8
+  if v0 > v1 {
+    let tmp = v0
+    v0 = v1
+    v1 = tmp
   }
-  for i in 1..<9 {
-    let v = vals[i]
-    let mut j = i - 1
-    while j >= 0 && vals[j] > v {
-      vals[j + 1] = vals[j]
-      j = j - 1
-    }
-    vals[j + 1] = v
+  if v3 > v4 {
+    let tmp = v3
+    v3 = v4
+    v4 = tmp
   }
-  clamp_byte(vals[4])
+  if v6 > v7 {
+    let tmp = v6
+    v6 = v7
+    v7 = tmp
+  }
+  if v1 > v2 {
+    let tmp = v1
+    v1 = v2
+    v2 = tmp
+  }
+  if v4 > v5 {
+    let tmp = v4
+    v4 = v5
+    v5 = tmp
+  }
+  if v7 > v8 {
+    let tmp = v7
+    v7 = v8
+    v8 = tmp
+  }
+  if v0 > v1 {
+    let tmp = v0
+    v0 = v1
+    v1 = tmp
+  }
+  if v3 > v4 {
+    let tmp = v3
+    v3 = v4
+    v4 = tmp
+  }
+  if v6 > v7 {
+    let tmp = v6
+    v6 = v7
+    v7 = tmp
+  }
+  if v0 > v3 {
+    let tmp = v0
+    v0 = v3
+    v3 = tmp
+  }
+  if v5 > v8 {
+    let tmp = v5
+    v5 = v8
+    v8 = tmp
+  }
+  if v4 > v7 {
+    let tmp = v4
+    v4 = v7
+    v7 = tmp
+  }
+  if v3 > v6 {
+    let tmp = v3
+    v3 = v6
+    v6 = tmp
+  }
+  if v1 > v4 {
+    let tmp = v1
+    v1 = v4
+    v4 = tmp
+  }
+  if v2 > v5 {
+    let tmp = v2
+    v2 = v5
+    v5 = tmp
+  }
+  if v4 > v7 {
+    let tmp = v4
+    v4 = v7
+    v7 = tmp
+  }
+  if v4 > v2 {
+    let tmp = v4
+    v4 = v2
+    v2 = tmp
+  }
+  if v6 > v4 {
+    let tmp = v6
+    v6 = v4
+    v4 = tmp
+  }
+  if v4 > v2 {
+    let tmp = v4
+    v4 = v2
+    v2 = tmp
+  }
+  v4
+}
+
+///|
+#warnings("-unused_value")
+fn median9(values : FixedArray[Int]) -> Int {
+  median9_locals(
+    values[0],
+    values[1],
+    values[2],
+    values[3],
+    values[4],
+    values[5],
+    values[6],
+    values[7],
+    values[8],
+  )
 }
 
 ///|
 /// 3x3 median filter applied independently to R, G and B; alpha is preserved.
 pub fn Image::median(self : Image) -> Image {
   let out = Image::new(self.width, self.height)
-  for y in 0..<self.height {
-    for x in 0..<self.width {
+  if self.width == 0 || self.height == 0 {
+    return out
+  }
+  let offsets = FixedArray::make(9, 0)
+  let stride = self.width * 4
+  fn write_median(base : Int) -> Unit {
+    for ch in 0..<3 {
+      let median = median9_locals(
+        self.data[offsets[0] + ch].to_int(),
+        self.data[offsets[1] + ch].to_int(),
+        self.data[offsets[2] + ch].to_int(),
+        self.data[offsets[3] + ch].to_int(),
+        self.data[offsets[4] + ch].to_int(),
+        self.data[offsets[5] + ch].to_int(),
+        self.data[offsets[6] + ch].to_int(),
+        self.data[offsets[7] + ch].to_int(),
+        self.data[offsets[8] + ch].to_int(),
+      )
+      out.data[base + ch] = clamp_byte(median)
+    }
+    out.data[base + 3] = self.data[base + 3]
+  }
+  fn border_offsets(x : Int, y : Int) -> Unit {
+    let mut k = 0
+    for dy in -1..<2 {
+      let sy = clamp_coord(y + dy, self.height)
+      for dx in -1..<2 {
+        let sx = clamp_coord(x + dx, self.width)
+        offsets[k] = (sy * self.width + sx) * 4
+        k = k + 1
+      }
+    }
+  }
+  for y in 1..<(self.height - 1) {
+    for x in 1..<(self.width - 1) {
       let base = (y * self.width + x) * 4
-      out.data[base] = median_channel(self, x, y, 0)
-      out.data[base + 1] = median_channel(self, x, y, 1)
-      out.data[base + 2] = median_channel(self, x, y, 2)
-      out.data[base + 3] = self.data[base + 3]
+      let top = base - stride
+      let bottom = base + stride
+      offsets[0] = top - 4
+      offsets[1] = top
+      offsets[2] = top + 4
+      offsets[3] = base - 4
+      offsets[4] = base
+      offsets[5] = base + 4
+      offsets[6] = bottom - 4
+      offsets[7] = bottom
+      offsets[8] = bottom + 4
+      write_median(base)
+    }
+  }
+  for x in 0..<self.width {
+    let base = x * 4
+    border_offsets(x, 0)
+    write_median(base)
+  }
+  if self.height > 1 {
+    for x in 0..<self.width {
+      let base = ((self.height - 1) * self.width + x) * 4
+      border_offsets(x, self.height - 1)
+      write_median(base)
+    }
+    for y in 1..<(self.height - 1) {
+      let left = y * self.width * 4
+      border_offsets(0, y)
+      write_median(left)
+      if self.width > 1 {
+        let right = left + (self.width - 1) * 4
+        border_offsets(self.width - 1, y)
+        write_median(right)
+      }
     }
   }
   out
@@ -173,11 +357,18 @@ fn Image::histogram_equalize_in_place(self : Image) -> Image {
       ((cdf[i] - cdf_min).to_int64() * 255L / denom.to_int64()).to_int()
     }
   }
-  self.map_rgb_in_place(fn(r, g, b) {
+  for p in 0..<n {
+    let base = p * 4
+    let r = self.data[base].to_int()
+    let g = self.data[base + 1].to_int()
+    let b = self.data[base + 2].to_int()
     let y = (299 * r + 587 * g + 114 * b) / 1000
-    let e = lut[y]
-    (e, e, e)
-  })
+    let e = lut[y].to_byte()
+    self.data[base] = e
+    self.data[base + 1] = e
+    self.data[base + 2] = e
+  }
+  self
 }
 
 ///|
@@ -191,8 +382,15 @@ pub fn Image::posterize(self : Image, levels : Int) -> Image {
 ///|
 fn Image::posterize_in_place(self : Image, levels : Int) -> Image {
   let l = if levels < 2 { 2 } else if levels > 256 { 256 } else { levels }
-  self.map_rgb_in_place(fn(r, g, b) {
-    let q = fn(c : Int) -> Int { c * l / 256 * 255 / (l - 1) }
-    (q(r), q(g), q(b))
-  })
+  let lut = FixedArray::make(256, b'\x00')
+  for i in 0..<256 {
+    lut[i] = clamp_byte(i * l / 256 * 255 / (l - 1))
+  }
+  for p in 0..<self.pixel_count() {
+    let base = p * 4
+    self.data[base] = lut[self.data[base].to_int()]
+    self.data[base + 1] = lut[self.data[base + 1].to_int()]
+    self.data[base + 2] = lut[self.data[base + 2].to_int()]
+  }
+  self
 }

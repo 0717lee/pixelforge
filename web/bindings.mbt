@@ -17,6 +17,36 @@ pub fn apply_filter(
 }
 
 ///|
+fn pipeline_filter(filter_id : Int, amount : Double) -> @pixelforge.Filter? {
+  match filter_id {
+    0 => Some(@pixelforge.Filter::Grayscale)
+    1 => Some(@pixelforge.Filter::Invert)
+    2 => Some(@pixelforge.Filter::Brightness(amount.to_int()))
+    3 => Some(@pixelforge.Filter::Contrast(amount))
+    4 => Some(@pixelforge.Filter::Blur)
+    5 => Some(@pixelforge.Filter::Sharpen)
+    6 => Some(@pixelforge.Filter::Emboss)
+    7 => Some(@pixelforge.Filter::Edges)
+    8 => Some(@pixelforge.Filter::Sobel)
+    9 => Some(@pixelforge.Filter::Sepia)
+    10 => Some(@pixelforge.Filter::Threshold(amount.to_int()))
+    11 => Some(@pixelforge.Filter::Pixelate(amount.to_int()))
+    12 => Some(@pixelforge.Filter::Median)
+    13 => Some(@pixelforge.Filter::HistogramEqualize)
+    14 => Some(@pixelforge.Filter::FlipHorizontal)
+    15 => Some(@pixelforge.Filter::FlipVertical)
+    16 => Some(@pixelforge.Filter::Posterize(amount.to_int()))
+    17 => Some(@pixelforge.Filter::Gamma(amount))
+    18 => Some(@pixelforge.Filter::Vignette(amount))
+    19 => Some(@pixelforge.Filter::Scharr)
+    20 => Some(@pixelforge.Filter::Canny(amount.to_int()))
+    21 => Some(@pixelforge.Filter::Otsu)
+    22 => Some(@pixelforge.Filter::DitherMono)
+    _ => None
+  }
+}
+
+///|
 /// Applies a typed filter pipeline through the ordinary copy-on-write
 /// `Pipeline::apply` path and returns a new buffer. This is primarily useful
 /// for benchmarks that compare the single-copy pipeline with legacy
@@ -34,31 +64,9 @@ pub fn apply_pipeline(
   }
   let mut pipeline = @pixelforge.Pipeline::new()
   for i in 0..<filter_ids.length() {
-    let filter = match filter_ids[i] {
-      0 => @pixelforge.Filter::Grayscale
-      1 => @pixelforge.Filter::Invert
-      2 => @pixelforge.Filter::Brightness(amounts[i].to_int())
-      3 => @pixelforge.Filter::Contrast(amounts[i])
-      4 => @pixelforge.Filter::Blur
-      5 => @pixelforge.Filter::Sharpen
-      6 => @pixelforge.Filter::Emboss
-      7 => @pixelforge.Filter::Edges
-      8 => @pixelforge.Filter::Sobel
-      9 => @pixelforge.Filter::Sepia
-      10 => @pixelforge.Filter::Threshold(amounts[i].to_int())
-      11 => @pixelforge.Filter::Pixelate(amounts[i].to_int())
-      12 => @pixelforge.Filter::Median
-      13 => @pixelforge.Filter::HistogramEqualize
-      14 => @pixelforge.Filter::FlipHorizontal
-      15 => @pixelforge.Filter::FlipVertical
-      16 => @pixelforge.Filter::Posterize(amounts[i].to_int())
-      17 => @pixelforge.Filter::Gamma(amounts[i])
-      18 => @pixelforge.Filter::Vignette(amounts[i])
-      19 => @pixelforge.Filter::Scharr
-      20 => @pixelforge.Filter::Canny(amounts[i].to_int())
-      21 => @pixelforge.Filter::Otsu
-      22 => @pixelforge.Filter::DitherMono
-      _ => abort("apply_pipeline: unknown filter id \{filter_ids[i]}")
+    let filter = match pipeline_filter(filter_ids[i], amounts[i]) {
+      Some(value) => value
+      None => abort("apply_pipeline: unknown filter id \{filter_ids[i]}")
     }
     pipeline = pipeline.append(filter)
   }
@@ -68,7 +76,9 @@ pub fn apply_pipeline(
 ///|
 /// Applies a complete numeric filter pipeline directly to `data` and returns
 /// the same buffer. `filter_ids` and `amounts` are parallel arrays; their
-/// lengths must match. The single-filter `apply_filter` API remains
+/// lengths must match. Point operations and flips mutate the caller buffer;
+/// neighborhood operations rebind owned scratch and copy back once. Unknown
+/// ids remain identities. The single-filter `apply_filter` API remains
 /// copy-on-write for callers that need an unchanged source buffer.
 #export_name("apply_pipeline_in_place")
 pub fn apply_pipeline_in_place(
@@ -79,13 +89,20 @@ pub fn apply_pipeline_in_place(
   amounts : FixedArray[Double],
 ) -> FixedArray[Byte] {
   if filter_ids.length() != amounts.length() {
-    abort("apply_pipeline_in_place: filter_ids and amounts must have equal length")
+    abort(
+      "apply_pipeline_in_place: filter_ids and amounts must have equal length",
+    )
   }
-  let image = @pixelforge.Image::from_bytes(width, height, data)
+  let mut pipeline = @pixelforge.Pipeline::new()
   for i in 0..<filter_ids.length() {
-    ignore(image.apply_filter_in_place(filter_ids[i], amounts[i]))
+    let filter = pipeline_filter(filter_ids[i], amounts[i])
+    if filter is Some(value) {
+      pipeline = pipeline.append(value)
+    }
   }
-  image.data
+  @pixelforge.Image::from_bytes(width, height, data).apply_pipeline_in_place(
+    pipeline,
+  ).data
 }
 
 ///|

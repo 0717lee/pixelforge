@@ -6,7 +6,7 @@
 
 PixelForge is a MoonBit RGBA8 library with filters, geometry, drawing, analysis and codecs, plus a native CLI and browser Playground. The core supports JavaScript, wasm-gc and native; the Playground also provides a linear-memory WebAssembly engine.
 
-**The current version is `0.21.0`.** It adds true in-place filter kernels, a single-copy ordinary `Pipeline::apply`, MoonAV1 AVIF animation decoding and Playground playback controls. `avif_decode(bytes)` and CLI AVIF input conversion continue to use `0717lee/moonav1@0.2.3`, and builds use `moonc 1.0.0-rc1+3c0520448`. Read the [migration guide](docs/MIGRATION.md) before upgrading from `0.20.5`. The historical GitHub `v1.0.0` marker corresponds to the earlier `0.10.0` package, not the current version. See [CHANGELOG](CHANGELOG.md) for history.
+**The current version is `0.21.1`.** It keeps the public API unchanged, optimizes point and neighborhood filters, Canny, lazy pipeline copies, flips and adjacent-operation fusion, and documents the Θ(4WH) optimality of horizontal flipping under the independent, fully materialized RGBA output model. `avif_decode(bytes)` and CLI AVIF input conversion continue to use `0717lee/moonav1@0.2.3`, and builds use `moonc 1.0.0-rc1+3c0520448`. Upgrading from `0.21.0` requires no call-site changes; see the [migration guide](docs/MIGRATION.md) and [optimality proof](docs/OPTIMALITY.md). The historical GitHub `v1.0.0` marker corresponds to the earlier `0.10.0` package, not the current version. See [CHANGELOG](CHANGELOG.md) for history.
 
 Development toolchain activation is described in [CONTRIBUTING](CONTRIBUTING.md); CI covers wasm-gc, js and native.
 
@@ -17,7 +17,7 @@ Install the [MoonBit toolchain](https://www.moonbitlang.com/download/), create a
 ```sh
 moon new pixel-demo --user demo_user
 cd pixel-demo
-moon add 0717lee/pixelforge@0.21.0
+moon add 0717lee/pixelforge@0.21.1
 ```
 
 Set `cmd/main/moon.pkg` to:
@@ -143,7 +143,7 @@ Relative speed depends on input, filters, host and copying costs. The page compa
 node scripts/benchmark.mjs
 ```
 
-It compares the legacy copy-on-write JS pipeline, ordinary `Pipeline::apply`, the explicit in-place JS pipeline and WASM across point-only and neighborhood-heavy workloads, reporting Node/OS/CPU, fixed input and operations, warmup/sample counts, median/p95 and WASM memory after checking pixel equality. On 2026-12-01, the local fixed 512x512 medians were 101.33, 54.72, 47.05 and 74.16 ms for point-only, and 205.00, 196.89, 215.79 and 131.41 ms for neighborhood-heavy. Results do not describe browser performance or imply a universal speed ratio.
+It compares the legacy copy-on-write JS pipeline, ordinary `Pipeline::apply`, the explicit in-place JS pipeline and WASM across point-only and neighborhood-heavy workloads, reporting Node/OS/CPU, fixed input and operations, warmup/sample counts, median/p95 and WASM memory after checking pixel equality. On 2026-12-01, the local fixed 512x512 medians were 101.33, 54.72, 47.05 and 74.16 ms for point-only, and 205.00, 196.89, 215.79 and 131.41 ms for neighborhood-heavy. The first round measured about 1.8x point-only and 1.3x neighborhood-chain speedups against the legacy copy-on-write loop, including pipeline ownership benefits. The second round used identical APIs: point-only was effectively neutral at 512/1024; at 2048 the ordinary pipeline measured 0.928x while explicit in-place measured 1.049x. Neighborhood chains improved about 1.3-1.5x for ordinary pipelines and 1.7-1.9x for explicit in-place pipelines, all with byte-identical output. The third round measured 1.59-1.65x for ordinary point-only pipelines, 1.65-1.70x for explicit in-place point-only pipelines, 2.45-2.72x for ordinary neighborhood pipelines and 2.14-2.58x for explicit in-place neighborhood pipelines against the preserved second-round tree, still with byte-identical output. The fourth round writes public flips directly into the output buffer for 1.59-2.53x and fuses adjacent Invert -> Brightness operations for 1.17-1.19x. Results do not describe browser performance or imply a universal speed ratio.
 
 ## CLI
 

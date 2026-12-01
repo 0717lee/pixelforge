@@ -1,5 +1,22 @@
 # Migration notes
 
+## 0.21.0 → 0.21.1
+
+### 简体中文
+
+`0.21.1` 只包含性能优化、测试和文档更新，公开 API 与输出字节不变，调用方无需修改。
+点运算、邻域滤镜、Canny、普通/原地管线、翻转和相邻 `Invert -> Brightness` 融合均保持原有语义。
+新增[水平翻转最优性证明](OPTIMALITY.md)：在独立、完整物化 RGBA 输出模型下，时间与空间复杂度均为 Θ(4WH)。
+
+### English
+
+`0.21.1` contains performance, test and documentation updates only. Public APIs
+and output bytes are unchanged, so call sites need no modifications. Point and
+neighborhood filters, Canny, ordinary/in-place pipelines, flips and adjacent
+`Invert -> Brightness` fusion retain their existing semantics. The new
+[horizontal-flip optimality proof](OPTIMALITY.md) establishes Θ(4WH) time and
+space under the independent, fully materialized RGBA output model.
+
 ## 0.20.5 → 0.21.0
 
 ### 简体中文

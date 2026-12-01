@@ -42,10 +42,17 @@ pub fn Image::grayscale(self : Image) -> Image {
 
 ///|
 fn Image::grayscale_in_place(self : Image) -> Image {
-  self.map_rgb_in_place(fn(r, g, b) {
+  for p in 0..<self.pixel_count() {
+    let base = p * 4
+    let r = self.data[base].to_int()
+    let g = self.data[base + 1].to_int()
+    let b = self.data[base + 2].to_int()
     let y = (299 * r + 587 * g + 114 * b) / 1000
-    (y, y, y)
-  })
+    self.data[base] = y.to_byte()
+    self.data[base + 1] = y.to_byte()
+    self.data[base + 2] = y.to_byte()
+  }
+  self
 }
 
 ///|
@@ -56,7 +63,27 @@ pub fn Image::invert(self : Image) -> Image {
 
 ///|
 fn Image::invert_in_place(self : Image) -> Image {
-  self.map_rgb_in_place(fn(r, g, b) { (255 - r, 255 - g, 255 - b) })
+  for p in 0..<self.pixel_count() {
+    let base = p * 4
+    self.data[base] = (255 - self.data[base].to_int()).to_byte()
+    self.data[base + 1] = (255 - self.data[base + 1].to_int()).to_byte()
+    self.data[base + 2] = (255 - self.data[base + 2].to_int()).to_byte()
+  }
+  self
+}
+
+///|
+/// Applies invert followed by brightness in one pass. Inversion is exact and
+/// brightness clamps after adding, so the intermediate byte round-trip is
+/// preserved without writing and rereading the pixel buffer.
+fn Image::invert_brightness_in_place(self : Image, delta : Int) -> Image {
+  for p in 0..<self.pixel_count() {
+    let base = p * 4
+    self.data[base] = clamp_byte(255 - self.data[base].to_int() + delta)
+    self.data[base + 1] = clamp_byte(255 - self.data[base + 1].to_int() + delta)
+    self.data[base + 2] = clamp_byte(255 - self.data[base + 2].to_int() + delta)
+  }
+  self
 }
 
 ///|
@@ -68,7 +95,13 @@ pub fn Image::brightness(self : Image, delta : Int) -> Image {
 
 ///|
 fn Image::brightness_in_place(self : Image, delta : Int) -> Image {
-  self.map_rgb_in_place(fn(r, g, b) { (r + delta, g + delta, b + delta) })
+  for p in 0..<self.pixel_count() {
+    let base = p * 4
+    self.data[base] = clamp_byte(self.data[base].to_int() + delta)
+    self.data[base + 1] = clamp_byte(self.data[base + 1].to_int() + delta)
+    self.data[base + 2] = clamp_byte(self.data[base + 2].to_int() + delta)
+  }
+  self
 }
 
 ///|
@@ -80,10 +113,20 @@ pub fn Image::contrast(self : Image, factor : Double) -> Image {
 
 ///|
 fn Image::contrast_in_place(self : Image, factor : Double) -> Image {
-  self.map_rgb_in_place(fn(r, g, b) {
-    let apply = fn(c : Int) -> Int {
-      ((c.to_double() - 128.0) * factor + 128.0).to_int()
-    }
-    (apply(r), apply(g), apply(b))
-  })
+  for p in 0..<self.pixel_count() {
+    let base = p * 4
+    let r = self.data[base].to_int()
+    let g = self.data[base + 1].to_int()
+    let b = self.data[base + 2].to_int()
+    self.data[base] = clamp_byte(
+      ((r.to_double() - 128.0) * factor + 128.0).to_int(),
+    )
+    self.data[base + 1] = clamp_byte(
+      ((g.to_double() - 128.0) * factor + 128.0).to_int(),
+    )
+    self.data[base + 2] = clamp_byte(
+      ((b.to_double() - 128.0) * factor + 128.0).to_int(),
+    )
+  }
+  self
 }

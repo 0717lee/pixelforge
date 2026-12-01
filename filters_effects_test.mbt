@@ -29,6 +29,15 @@ test "vignette keeps the center and darkens corners by strength" {
 }
 
 ///|
+test "vignette accepts wide empty images without allocating a distance row" {
+  let empty = @pixelforge.Image::new(100000000, 0)
+  let out = empty.vignette(0.5)
+  assert_eq(out.width, 100000000)
+  assert_eq(out.height, 0)
+  assert_eq(out.data.length(), 0)
+}
+
+///|
 test "scharr finds no edge in a flat field" {
   assert_eq(solid(3, 3, 90, 90, 90, 255).scharr().get_pixel(1, 1).0.to_int(), 0)
 }

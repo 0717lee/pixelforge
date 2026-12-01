@@ -2,7 +2,19 @@
 /// Horizontal mirror: `dst(x, y) = src(width-1-x, y)`. Each pixel's four
 /// channels travel together, so alpha is preserved per pixel.
 pub fn Image::flip_horizontal(self : Image) -> Image {
-  self.copy().flip_horizontal_in_place()
+  let out = Image::new(self.width, self.height)
+  for y in 0..<self.height {
+    let row = y * self.width * 4
+    for x in 0..<self.width {
+      let src = row + (self.width - 1 - x) * 4
+      let dst = row + x * 4
+      out.data[dst] = self.data[src]
+      out.data[dst + 1] = self.data[src + 1]
+      out.data[dst + 2] = self.data[src + 2]
+      out.data[dst + 3] = self.data[src + 3]
+    }
+  }
+  out
 }
 
 ///|
@@ -34,7 +46,16 @@ fn Image::flip_horizontal_in_place(self : Image) -> Image {
 ///|
 /// Vertical mirror: `dst(x, y) = src(x, height-1-y)`.
 pub fn Image::flip_vertical(self : Image) -> Image {
-  self.copy().flip_vertical_in_place()
+  let out = Image::new(self.width, self.height)
+  let row_bytes = self.width * 4
+  for y in 0..<self.height {
+    let src = (self.height - 1 - y) * row_bytes
+    let dst = y * row_bytes
+    for i in 0..<row_bytes {
+      out.data[dst + i] = self.data[src + i]
+    }
+  }
+  out
 }
 
 ///|

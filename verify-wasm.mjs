@@ -140,6 +140,14 @@ const emptyInput = Uint8ClampedArray.from(src);
 const emptyReturned = apply_pipeline_in_place(emptyInput, 2, 2, [], []);
 assert.strictEqual(emptyReturned, emptyInput, "empty JS pipeline must return the same buffer object");
 assert.deepEqual(Array.from(emptyInput), src, "empty JS pipeline must preserve every byte");
+const unknownPipelineInput = Uint8ClampedArray.from(src);
+const unknownPipelineReturned = apply_pipeline_in_place(
+  unknownPipelineInput, 2, 2, [1, 999, 2, -1], [0, 0, 10, 0],
+);
+assert.strictEqual(unknownPipelineReturned, unknownPipelineInput, "JS pipeline with unknown ids must return the same buffer object");
+let unknownPipelineExpected = apply_filter(src, 2, 2, 1, 0);
+unknownPipelineExpected = apply_filter(unknownPipelineExpected, 2, 2, 2, 10);
+assert.deepEqual(Array.from(unknownPipelineInput), Array.from(unknownPipelineExpected), "JS pipeline unknown ids must remain identities");
 assert.throws(
   () => apply_pipeline_in_place(Uint8ClampedArray.from(src), 2, 2, [1], []),
   /filter_ids and amounts/,

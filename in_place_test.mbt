@@ -72,6 +72,28 @@ test "in-place point pipeline matches immutable output and preserves alpha" {
 }
 
 ///|
+test "fused invert brightness preserves clamps and in-place semantics" {
+  let source = @pixelforge.Image::new(4, 1)
+  source.set_pixel(0, 0, b'\x00', b'\x0A', b'\xF5', b'\x11')
+  source.set_pixel(1, 0, b'\x0A', b'\xF5', b'\xFF', b'\x22')
+  source.set_pixel(2, 0, b'\xF5', b'\xFF', b'\x00', b'\x33')
+  source.set_pixel(3, 0, b'\xFF', b'\x00', b'\x0A', b'\x44')
+  let before = source.copy()
+  let pipeline = @pixelforge.Pipeline::new()
+    .append(Invert)
+    .append(Brightness(20))
+  let expected = source.apply_filter_id(1, 0.0).apply_filter_id(2, 20.0)
+  let copied = source.apply_pipeline(pipeline)
+  assert_bytes_eq(copied.data, expected.data)
+  assert_bytes_eq(source.data, before.data)
+  let mutable = source.copy()
+  let returned = mutable.apply_pipeline_in_place(pipeline)
+  assert_bytes_eq(returned.data, mutable.data)
+  assert_bytes_eq(mutable.data, expected.data)
+  assert_bytes_eq(source.data, before.data)
+}
+
+///|
 test "owned neighborhood-heavy pipeline matches legacy filters byte for byte" {
   let source = in_place_fixture(8, 5)
   let before = source.copy()
@@ -199,4 +221,29 @@ test "in-place filters accept empty and single-pixel images" {
       assert_bytes_eq(mutable.data, expected.data)
     }
   }
+}
+
+///|
+test "in-place scratch pipelines preserve caller buffer identity" {
+  let source = in_place_fixture(5, 4)
+  let pipeline = @pixelforge.Pipeline::new()
+    .append(Brightness(0))
+    .append(Contrast(1.0))
+    .append(Blur)
+    .append(Sharpen)
+    .append(Brightness(3))
+  let expected = source
+    .apply_filter_id(2, 0.0)
+    .apply_filter_id(3, 1.0)
+    .apply_filter_id(4, 0.0)
+    .apply_filter_id(5, 0.0)
+    .apply_filter_id(2, 3.0)
+  let mutable = source.copy()
+  let returned = mutable.apply_pipeline_in_place(pipeline)
+  assert_bytes_eq(mutable.data, expected.data)
+  returned.set_pixel(0, 0, b'\x01', b'\x02', b'\x03', b'\x04')
+  assert_eq(mutable.get_pixel(0, 0).0.to_int(), 1)
+  assert_eq(mutable.get_pixel(0, 0).1.to_int(), 2)
+  assert_eq(mutable.get_pixel(0, 0).2.to_int(), 3)
+  assert_eq(mutable.get_pixel(0, 0).3.to_int(), 4)
 }

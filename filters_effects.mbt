@@ -16,7 +16,13 @@ fn Image::gamma_in_place(self : Image, value : Double) -> Image {
     let normalized = i.to_double() / 255.0
     lut[i] = (@math.pow(normalized, inv) * 255.0 + 0.5).to_int()
   }
-  self.map_rgb_in_place(fn(r, g, b) { (lut[r], lut[g], lut[b]) })
+  for p in 0..<self.pixel_count() {
+    let base = p * 4
+    self.data[base] = lut[self.data[base].to_int()].to_byte()
+    self.data[base + 1] = lut[self.data[base + 1].to_int()].to_byte()
+    self.data[base + 2] = lut[self.data[base + 2].to_int()].to_byte()
+  }
+  self
 }
 
 ///|
@@ -29,6 +35,9 @@ pub fn Image::vignette(self : Image, strength : Double) -> Image {
 
 ///|
 fn Image::vignette_in_place(self : Image, strength : Double) -> Image {
+  if self.width == 0 || self.height == 0 {
+    return self
+  }
   let s = if strength < 0.0 {
     0.0
   } else if strength > 1.0 {
