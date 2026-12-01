@@ -4,9 +4,10 @@
 //              canvas buffer crosses in with zero copies.
 //   * "wasm" — MoonBit compiled to a linear-memory WebAssembly module; pixels
 //              are bulk-copied into the exported memory via a Uint8Array view.
-import { apply_filter, encode_png, luma_histogram } from "./dist/web.js";
+import { apply_pipeline_in_place, encode_png, luma_histogram } from "./dist/web.js";
 import { browserCodecKind, decodeBrowserImage } from "./codecs.js";
 import { WasmPipeline } from "./wasm-pipeline.js";
+import { AvifAnimation, AnimationPlayer } from "./avif-animation.js";
 
 // Load the genuine-WASM module (no imports required). Fall back to JS if it
 // cannot be loaded for any reason.
@@ -103,6 +104,10 @@ const ctx = canvas.getContext("2d", { willReadFrequently: true });
 const stage = $("stage");
 const dropHint = $("dropHint");
 const animationPreview = $("animationPreview");
+const avifAnimationPreview = $("avifAnimationPreview");
+const animationControls = $("animationControls");
+const avifFrameCanvas = document.createElement("canvas");
+const avifFrameContext = avifFrameCanvas.getContext("2d");
 const filtersEl = $("filters");
 const enginesEl = $("engines");
 const pipelineListEl = $("pipelineList");
@@ -112,6 +117,9 @@ let imgW = 0;
 let imgH = 0;
 let animationUrl = null;
 let animationPreviewActive = false;
+let avifAnimation = null;
+let avifPlayer = null;
+let avifFrameIndex = 0;
 // Ordered non-destructive operation stack. Each operation is { id, amount }.
 let activeFilters = [];
 let undoStack = [];
@@ -145,20 +153,39 @@ function applyPipelineWasm(src, w, h, ops) {
   return wasmPipeline.apply(src, w, h, ops);
 }
 
-function applyOne(data, w, h, id, amount, eng) {
-  return eng === "wasm" ? applyPipelineWasm(data, w, h, [{ id, amount }]) : apply_filter(data, w, h, id, amount);
-}
-
 // The pipeline as a flat op list (shared by main-thread and worker paths).
 function pipelineOps() {
   return activeFilters.map((op) => ({ id: op.id, amount: op.amount }));
 }
 
 function syncAnimationPreview() {
-  if (animationPreview) animationPreview.hidden = !(animationPreviewActive && activeFilters.length === 0);
+  const showAvif = Boolean(avifAnimation && activeFilters.length === 0);
+  if (animationPreview) animationPreview.hidden = !(animationPreviewActive && !avifAnimation && activeFilters.length === 0);
+  if (avifAnimationPreview) avifAnimationPreview.hidden = !showAvif;
+  if (animationControls) animationControls.hidden = !showAvif;
+}
+
+function updateAnimationControls() {
+  if (!animationControls || !avifAnimation || !avifPlayer) return;
+  const range = $("animationFrameRange");
+  const label = $("animationFrameLabel");
+  const play = $("animationPlayBtn");
+  const previous = $("animationPrevBtn");
+  const next = $("animationNextBtn");
+  const frame = avifAnimation.frames[avifFrameIndex];
+  range.max = String(avifAnimation.frameCount - 1);
+  range.value = String(avifFrameIndex);
+  label.textContent = `第 ${avifFrameIndex + 1} / ${avifAnimation.frameCount} 帧 · ${frame.delayMs} ms`;
+  play.textContent = avifPlayer.playing ? "暂停" : "播放";
+  previous.disabled = avifAnimation.frameCount < 2;
+  next.disabled = avifAnimation.frameCount < 2;
 }
 
 function revokeAnimationUrl() {
+  avifPlayer?.dispose();
+  avifPlayer = null;
+  avifAnimation = null;
+  avifFrameIndex = 0;
   if (animationUrl) URL.revokeObjectURL(animationUrl);
   animationUrl = null;
   animationPreviewActive = false;
@@ -166,15 +193,104 @@ function revokeAnimationUrl() {
     animationPreview.removeAttribute("src");
     animationPreview.hidden = true;
   }
+  if (avifAnimationPreview) avifAnimationPreview.hidden = true;
+  if (animationControls) animationControls.hidden = true;
+}
+
+function paintAvifFrame(index) {
+  if (!avifAnimation) throw new Error("没有载入 AVIF 动画");
+  const info = avifAnimation.frames[index];
+  const pixels = avifAnimation.framePixels(index);
+  if (!pixels || pixels.length !== info.width * info.height * 4) {
+    throw new Error("MoonAV1 返回了无效的动画帧");
+  }
+  if (avifFrameCanvas.width !== info.width || avifFrameCanvas.height !== info.height) {
+    avifFrameCanvas.width = info.width;
+    avifFrameCanvas.height = info.height;
+  }
+  avifFrameContext.putImageData(new ImageData(asClamped(pixels), info.width, info.height), 0, 0);
+  return info;
+}
+
+function drawAvifPreviewFrame(index) {
+  if (!avifAnimation || !avifAnimationPreview) return;
+  paintAvifFrame(index);
+  if (avifAnimationPreview.width !== imgW || avifAnimationPreview.height !== imgH) {
+    avifAnimationPreview.width = imgW;
+    avifAnimationPreview.height = imgH;
+  }
+  const previewContext = avifAnimationPreview.getContext("2d");
+  previewContext.clearRect(0, 0, imgW, imgH);
+  previewContext.drawImage(avifFrameCanvas, 0, 0, imgW, imgH);
+  avifFrameIndex = index;
+}
+
+function setAvifSourceFrame(index) {
+  if (!avifAnimation) return;
+  paintAvifFrame(index);
+  ctx.clearRect(0, 0, imgW, imgH);
+  ctx.drawImage(avifFrameCanvas, 0, 0, imgW, imgH);
+  originalData = ctx.getImageData(0, 0, imgW, imgH);
+  invalidateWorkerResults();
+  render();
+}
+
+function selectAvifFrame(index) {
+  if (!avifPlayer) return false;
+  avifPlayer.pause();
+  if (!avifPlayer.select(index, { emit: false })) return false;
+  avifFrameIndex = index;
+  drawAvifPreviewFrame(index);
+  setAvifSourceFrame(index);
+  updateAnimationControls();
+  return true;
+}
+
+function initializeAvifAnimation(data, token) {
+  const animation = AvifAnimation.decode(data);
+  if (!animation) return false;
+  if (token !== sourceLoadToken) return true;
+  const sw = animation.width;
+  const sh = animation.height;
+  if (!sw || !sh || sw > MAX_DIMENSION || sh > MAX_DIMENSION || sw * sh > MAX_PIXELS) {
+    setStatus(`AVIF 动画尺寸过大（${sw} × ${sh}）。`, "error");
+    return true;
+  }
+  const scale = Math.min(1, 1024 / Math.max(sw, sh));
+  imgW = Math.max(1, Math.round(sw * scale));
+  imgH = Math.max(1, Math.round(sh * scale));
+  canvas.width = imgW;
+  canvas.height = imgH;
+  avifAnimation = animation;
+  avifFrameIndex = 0;
+  avifPlayer = new AnimationPlayer(animation, (index) => {
+    drawAvifPreviewFrame(index);
+    updateAnimationControls();
+  });
+  paintAvifFrame(0);
+  ctx.drawImage(avifFrameCanvas, 0, 0, imgW, imgH);
+  originalData = ctx.getImageData(0, 0, imgW, imgH);
+  dropHint.classList.add("hidden");
+  resetControls();
+  invalidateWorkerResults();
+  syncAnimationPreview();
+  drawAvifPreviewFrame(0);
+  render();
+  avifPlayer.play();
+  updateAnimationControls();
+  setStatus(`AVIF 动画已载入：${animation.frameCount} 帧，${animation.durationMs} ms，可播放或逐帧查看。`, "success");
+  return true;
 }
 
 // Non-destructive pipeline from a fresh copy of the source, on the requested
 // engine. The order is exactly the order shown in the operation list.
 function runPipeline(eng) {
-  let data = new Uint8ClampedArray(originalData.data);
-  if (eng === "wasm") return applyPipelineWasm(data, imgW, imgH, pipelineOps());
-  for (const op of pipelineOps()) data = applyOne(data, imgW, imgH, op.id, op.amount, eng);
-  return data;
+  const data = new Uint8ClampedArray(originalData.data);
+  const operations = pipelineOps();
+  if (eng === "wasm") return applyPipelineWasm(data, imgW, imgH, operations);
+  return apply_pipeline_in_place(
+    data, imgW, imgH, operations.map(op => op.id), operations.map(op => op.amount),
+  );
 }
 
 function updateStats(ms) {
@@ -260,7 +376,9 @@ function resetControls() {
   setActiveChips();
   renderPipelineList();
   updateHistoryButtons();
+  avifPlayer?.pause();
   syncAnimationPreview();
+  updateAnimationControls();
 }
 
 function snapshot() { return activeFilters.map((op) => ({ ...op })); }
@@ -279,7 +397,9 @@ function applyStack(next, { history = true } = {}) {
   activeFilters = next.map((op) => ({ id: op.id, amount: op.amount }));
   setActiveChips();
   renderPipelineList();
+  if (activeFilters.length > 0) avifPlayer?.pause();
   syncAnimationPreview();
+  updateAnimationControls();
   invalidateWorkerResults();
   scheduleRender();
 }
@@ -358,6 +478,25 @@ function useImageSource(source) {
   return true;
 }
 
+function loadBrowserCodec(file, kind, token) {
+  setStatus(`${kind.toUpperCase()} 正在由浏览器原生解码…`, "info");
+  return decodeBrowserImage(file, kind).then((decoded) => {
+    if (token !== sourceLoadToken) {
+      decoded.close();
+      return;
+    }
+    try {
+      useImageSource(decoded.source);
+    } finally {
+      // ImageBitmap.close() and the fallback object URL are both released
+      // only after drawImage has copied the first frame into the canvas.
+      decoded.close();
+    }
+  }).catch((error) => {
+    if (token === sourceLoadToken) setStatus(`${kind.toUpperCase()} 无法解码：${error.message || error}`, "error");
+  });
+}
+
 function loadFile(file) {
   const token = ++sourceLoadToken;
   if (!file) return;
@@ -371,23 +510,21 @@ function loadFile(file) {
     return;
   }
   revokeAnimationUrl();
-  if (browserCodec) {
-    setStatus(`${browserCodec.toUpperCase()} 正在由浏览器原生解码…`, "info");
-    decodeBrowserImage(file, browserCodec).then((decoded) => {
-      if (token !== sourceLoadToken) {
-        decoded.close();
-        return;
-      }
-      try {
-        useImageSource(decoded.source);
-      } finally {
-        // ImageBitmap.close() and the fallback object URL are both released
-        // only after drawImage has copied the first frame into the canvas.
-        decoded.close();
-      }
+  if (browserCodec === "avif") {
+    setStatus("AVIF 正在由 MoonAV1 检查动画轨…", "info");
+    file.arrayBuffer().then((buffer) => {
+      if (token !== sourceLoadToken) return true;
+      return initializeAvifAnimation(new Uint8Array(buffer), token);
+    }).then((handled) => {
+      if (handled || token !== sourceLoadToken) return;
+      return loadBrowserCodec(file, "avif", token);
     }).catch((error) => {
-      if (token === sourceLoadToken) setStatus(`${browserCodec.toUpperCase()} 无法解码：${error.message || error}`, "error");
+      if (token === sourceLoadToken) setStatus(`AVIF 无法解码：${error.message || error}`, "error");
     });
+    return;
+  }
+  if (browserCodec) {
+    loadBrowserCodec(file, browserCodec, token);
     return;
   }
   const url = URL.createObjectURL(file);
@@ -499,6 +636,25 @@ $("uploadBtn").addEventListener("click", () => $("fileInput").click());
 $("fileInput").addEventListener("change", (e) => loadFile(e.target.files[0]));
 $("sampleBtn").addEventListener("click", loadSample);
 $("resetBtn").addEventListener("click", () => { invalidateWorkerResults(); resetControls(); render(); });
+$("animationPlayBtn").addEventListener("click", () => {
+  if (!avifPlayer) return;
+  avifPlayer.toggle();
+  updateAnimationControls();
+});
+$("animationPrevBtn").addEventListener("click", () => {
+  if (avifPlayer && selectAvifFrame((avifFrameIndex - 1 + avifAnimation.frameCount) % avifAnimation.frameCount)) {
+    setStatus(`已选择第 ${avifFrameIndex + 1} 帧。`, "success");
+  }
+});
+$("animationNextBtn").addEventListener("click", () => {
+  if (avifPlayer && selectAvifFrame((avifFrameIndex + 1) % avifAnimation.frameCount)) {
+    setStatus(`已选择第 ${avifFrameIndex + 1} 帧。`, "success");
+  }
+});
+$("animationFrameRange").addEventListener("input", (event) => {
+  const index = Number(event.target.value);
+  if (selectAvifFrame(index)) setStatus(`已选择第 ${avifFrameIndex + 1} 帧。`, "success");
+});
 $("downloadBtn").addEventListener("click", () => {
   if (!originalData) return;
   // Encode with the library's own pure-MoonBit PNG encoder — the download
@@ -573,7 +729,9 @@ pipelineListEl.addEventListener("input", (event) => {
   const meta = FILTER_META[activeFilters[index].id];
   if (value && meta) value.textContent = meta.format(amount);
   setActiveChips();
+  avifPlayer?.pause();
   syncAnimationPreview();
+  updateAnimationControls();
   invalidateWorkerResults();
   scheduleRender();
 });
@@ -583,13 +741,13 @@ $("undoBtn").addEventListener("click", () => {
   if (!undoStack.length) return;
   redoStack.push(snapshot());
   activeFilters = undoStack.pop();
-  setActiveChips(); renderPipelineList(); syncAnimationPreview(); invalidateWorkerResults(); scheduleRender();
+  setActiveChips(); renderPipelineList(); avifPlayer?.pause(); syncAnimationPreview(); updateAnimationControls(); invalidateWorkerResults(); scheduleRender();
 });
 $("redoBtn").addEventListener("click", () => {
   if (!redoStack.length) return;
   undoStack.push(snapshot());
   activeFilters = redoStack.pop();
-  setActiveChips(); renderPipelineList(); syncAnimationPreview(); invalidateWorkerResults(); scheduleRender();
+  setActiveChips(); renderPipelineList(); avifPlayer?.pause(); syncAnimationPreview(); updateAnimationControls(); invalidateWorkerResults(); scheduleRender();
 });
 
 for (const chip of enginesEl.querySelectorAll(".chip")) {

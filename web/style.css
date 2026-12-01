@@ -336,6 +336,20 @@ body {
   background: var(--inset);
 }
 
+.animation-controls {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.animation-controls .row {
+  margin-bottom: 10px;
+}
+
+.animation-controls .slider {
+  margin-bottom: 6px;
+}
+
 /* ---- Chips (filters + engine) ---- */
 .filters {
   display: grid;

@@ -3,7 +3,7 @@
 // module, the linear-memory wasm module is instantiated locally. Pixel
 // buffers travel in and out as transferables, so large images never block
 // the UI and never get structured-clone copied.
-import { apply_filter } from "./dist/web.js";
+import { apply_pipeline_in_place } from "./dist/web.js";
 import { WasmPipeline } from "./wasm-pipeline.js";
 
 let wasmPipeline = null;
@@ -33,7 +33,9 @@ self.onmessage = (e) => {
     const t0 = performance.now();
     let data = new Uint8ClampedArray(buffer);
     if (engine === "wasm") data = wasmPipeline.apply(data, w, h, operations);
-    else for (const op of operations) data = apply_filter(data, w, h, op.id, op.amount);
+    else data = apply_pipeline_in_place(
+      data, w, h, operations.map(op => op.id), operations.map(op => op.amount),
+    );
     if (data.byteLength !== w * h * 4) throw new Error("滤镜返回了无效的像素长度");
     const out = data.byteOffset === 0 && data.buffer.byteLength === data.byteLength ? data : data.slice();
     self.postMessage({ seq, generation, engine, w, h, buffer: out.buffer, ms: performance.now() - t0 }, [out.buffer]);

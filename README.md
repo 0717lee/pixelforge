@@ -6,7 +6,7 @@
 
 PixelForge 是使用 MoonBit 编写的 RGBA8 图像处理库，提供滤镜、几何变换、绘图、分析和编解码，以及 native CLI 和浏览器 Playground。核心支持 JavaScript、wasm-gc 和 native；Playground 另提供线性内存 WebAssembly 引擎。
 
-**当前版本为 `0.20.5`。** 本版把 `0717lee/moonav1` 依赖升级到最新的 `0.2.3`，并清零编译器警告；`avif_decode(bytes)` 与 CLI AVIF 输入转换均基于该版本，构建使用 `moonc 1.0.0-rc1+3c0520448`。从 `0.18.0` 升级前请阅读[迁移说明](docs/MIGRATION.md)；历史 GitHub `v1.0.0` 对应早期 `0.10.0` 包，不代表当前版本。版本历史见 [CHANGELOG](CHANGELOG.md)。
+**当前版本为 `0.21.0`。** 本版新增原地滤镜内核与一次性复制的普通 `Pipeline::apply`，并加入 MoonAV1 AVIF 动画解码和 Playground 播放控制；`avif_decode(bytes)` 与 CLI AVIF 输入转换继续基于 `0717lee/moonav1@0.2.3`，构建使用 `moonc 1.0.0-rc1+3c0520448`。从 `0.20.5` 升级前请阅读[迁移说明](docs/MIGRATION.md)；历史 GitHub `v1.0.0` 对应早期 `0.10.0` 包，不代表当前版本。版本历史见 [CHANGELOG](CHANGELOG.md)。
 
 开发工具链与激活方式见 [贡献指南](CONTRIBUTING.md)；CI 覆盖 wasm-gc、js、native 三目标。
 
@@ -17,7 +17,7 @@ PixelForge 是使用 MoonBit 编写的 RGBA8 图像处理库，提供滤镜、�
 ```sh
 moon new pixel-demo --user demo_user
 cd pixel-demo
-moon add 0717lee/pixelforge@0.20.5
+moon add 0717lee/pixelforge@0.21.0
 ```
 
 将 `cmd/main/moon.pkg` 设置为：
@@ -65,11 +65,11 @@ fn main {
 | 几何与绘图 | 裁剪、填充、翻转、旋转、仿射矩阵、最近邻/双线性/双三次缩放，线/矩形/圆，5×7 位图文字，source-over 与八种混合模式 |
 | 分析与特征 | RGB/luma 直方图与统计，Otsu/Sauvola/局部均值阈值，形态学、骨架、连通域/区域统计/轮廓、Harris、HOG、LBP、积分图、距离变换、泛洪填充 |
 | 比较与噪声 | aHash/dHash/汉明距离，MSE/PSNR/SSIM，确定性高斯与椒盐噪声，Floyd–Steinberg 抖动 |
-| 组合与遍历 | 类型化 `Filter` / `Pipeline`、数字 id 派发、共享像素的 `for_each_tile` / `for_each_row` |
+| 组合与遍历 | 类型化 `Filter` / `Pipeline`、原地 `apply_filter_in_place` / `apply_pipeline_in_place`、数字 id 派发、共享像素的 `for_each_tile` / `for_each_row` |
 
 当前公开签名见 [pkg.generated.mbti](pkg.generated.mbti)，参数说明在对应源码注释中。[mooncakes API 文档](https://mooncakes.io/docs/0717lee/pixelforge) 对应已发布版本。
 
-`Image` 按行存储 RGBA 字节，长度必须为 `width * height * 4`。`from_bytes` 包装原缓冲区，修改缓冲区也会改变图像；需要独立所有权时使用 `copy()`。滤镜、几何变换和管线返回新图像；`set_pixel`、绘图与文字方法原地修改图像。tile/row 与原图共享像素。
+`Image` 按行存储 RGBA 字节，长度必须为 `width * height * 4`。`from_bytes` 包装原缓冲区，修改缓冲区也会改变图像；需要独立所有权时使用 `copy()`。滤镜、几何变换和 `Pipeline::apply` 返回新图像；其中 `Pipeline::apply` 只复制一次工作缓冲，点运算/翻转原地执行，邻域滤镜直接 rebind 新结果且不回拷，源图保持不变。`set_pixel`、绘图与文字方法原地修改图像。需要复用宿主缓冲时，可显式调用 `Image::apply_filter_in_place(filter_id, amount)` 或 `Image::apply_pipeline_in_place(pipeline)`：点运算和翻转直接写回像素，邻域运算使用一次临时结果，空管线不修改图像。tile/row 与原图共享像素。
 
 `mse` / `psnr` 比较 RGBA 四通道；`luma_mse` / `ssim` 使用 Rec.601 亮度并忽略 alpha。`ssim` 使用整幅图像的单个总体统计窗口，相同尺寸的空图返回 1。默认情况下，双线性/双三次缩放分别插值 RGBA 通道，不进行预乘 alpha 转换。
 
@@ -85,7 +85,7 @@ RGBA 独立插值行为。加权模式输出普通 RGBA，重采样后透明度�
 
 ## 格式与后端支持
 
-“核心”指 JavaScript、wasm-gc 和 native。Playground 图片加载使用浏览器解码器，其支持范围与核心编解码器分开。
+“核心”指 JavaScript、wasm-gc 和 native。Playground 的静态图片使用浏览器解码器，AVIF 动画使用 MoonAV1；支持范围与核心编解码器分开。
 
 | 格式 | 核心解码 | 核心编码 | 主要边界 |
 | --- | --- | --- | --- |
@@ -96,11 +96,11 @@ RGBA 独立插值行为。加权模式输出普通 RGBA，重采样后透明度�
 | JPEG | 支持 | 支持 | `mizchi/image` 的 baseline JPEG；有损，不保留 alpha；`jpeg_encode(image, quality)` |
 | WebP | Lossless VP8L | Lossless VP8L | 解码 predictor、cross-color、subtract-green、color-indexing 变换；不解码有损 VP8 |
 | TIFF | 支持子集 | 不支持 | classic：chunky 8-bit 灰度/RGB/RGBA，多条带或 tiles，未压缩/PackBits/LZW/Deflate，Predictor=2；BigTIFF：单条带，未压缩/PackBits/LZW，偏移和值在支持的 Int 范围内 |
-| AVIF | MoonAV1 RGBA8 解码 | JS 宿主适配 | `avif_decode` 支持 js/wasm-gc/native；解码范围遵循 MoonAV1 0.2.2；编码只接受不透明图像，浏览器需支持 Canvas AVIF 编码，依赖在 Node.js 中使用本地 `ffmpeg`；native/wasm-gc 编码 abort |
+| AVIF | MoonAV1 RGBA8 静态图与动画解码 | JS 宿主适配 | `avif_decode` / `avif_decode_animation` 支持 js/wasm-gc/native；解码范围遵循 MoonAV1 0.2.3；编码只接受不透明图像，浏览器需支持 Canvas AVIF 编码，依赖在 Node.js 中使用本地 `ffmpeg`；native/wasm-gc 编码 abort |
 
 `detect_image_format()` 识别签名；`image_metadata()` 读取支持的尺寸信息，均不证明完整像素数据可解码。TIFF/BigTIFF 支持大小端探测。AVIF metadata 读取主图关联的 `ispe`，不支持无主图尺寸的纯轨道序列。
 
-`gif_decode_all()` 返回帧图像及位置、延迟、透明索引和 disposal 元数据，调用方负责播放和帧合成；`gif_decode()` 返回首帧。`avif_decode()` 返回 AVIF 主图的独立 RGBA8 缓冲，支持 MoonAV1 的静态图、alpha 和网格路径；无效、不支持或超过解码资源限制的输入返回 `None`。该适配接口不提供动画播放。
+`gif_decode_all()` 返回帧图像及位置、延迟、透明索引和 disposal 元数据，调用方负责播放和帧合成；`gif_decode()` 返回首帧。`avif_decode()` 返回 AVIF 主图的独立 RGBA8 缓冲，支持 MoonAV1 的静态图、alpha 和网格路径；无效、不支持或超过解码资源限制的输入返回 `None`。`avif_decode_animation(bytes)` 返回 `AvifAnimation`，每帧包含独立 RGBA8 图像、index、timestamp、duration 和 timescale；`frame_at(index)` 按帧号选帧，`frame_at_timestamp(timestamp)` 按媒体时间循环选帧，`avif_decode_animation_frame(bytes, timestamp)` 是单帧便捷入口。选帧路径会拒绝非正帧时长、总时长溢出和帧终点溢出。动画颜色与 alpha 轨道由 MoonAV1 同步解码。
 
 处理算子使用 `moonbitlang/core`；AVIF 解码使用 `0717lee/moonav1`；JPEG 编解码、WebP 编码与 AVIF 编码适配使用 `mizchi/image`，native CLI 使用 `moonbitlang/x/fs`。依赖版本和许可见 [moon.mod](moon.mod) 与 [第三方说明](THIRD_PARTY_NOTICES.md)。
 
@@ -125,11 +125,11 @@ RGBA 独立插值行为。加权模式输出普通 RGBA，重采样后透明度�
 node serve.mjs
 ```
 
-打开 [localhost:8123](http://localhost:8123)。支持上传/拖拽/粘贴、参数化管线、撤销/重做、JS/WASM 切换、Worker 和 PNG 下载。GIF 保留动画预览，处理管线编辑载入帧；WebP/AVIF 加载依赖浏览器原生支持。
+打开 [localhost:8123](http://localhost:8123)。支持上传/拖拽/粘贴、参数化管线、撤销/重做、JS/WASM 切换、Worker 和 PNG 下载。JS 主线程与 Worker 都通过 `apply_pipeline_in_place` 一次处理整条管线，并复用各自拥有的像素缓冲；单滤镜 `apply_filter` 仍返回新缓冲。GIF 保留动画预览，处理管线编辑载入帧；AVIF 动画由 MoonAV1 解码，可自动循环播放、暂停、前后逐帧和拖动时间轴，选帧后可将该帧送入处理管线；静态 AVIF 与 WebP 仍由浏览器原生解码。
 
 上传限制为 20 MiB、16,000,000 像素、单边 8192；预览最长边缩放到 1024，下载也使用预览尺寸。处理原始分辨率请使用库或 CLI。
 
-主线程和 Worker 通过 [WasmPipeline](web/wasm-pipeline.js) 管理线性内存：同缓冲区长度复用像素分配，长度变化则替换实例，让旧实例可被回收。直接使用低层 `alloc` 的宿主也须管理实例生命周期，不能每次渲染无限分配。
+主线程和 Worker 通过 [WasmPipeline](web/wasm-pipeline.js) 管理线性内存：同缓冲区长度复用像素分配，长度变化则替换实例，让旧实例可被回收。`process_in_place` 的点运算与翻转直接复用调用方缓冲，邻域运算只分配一次临时结果。直接使用低层 `alloc` 的宿主也须管理实例生命周期，不能每次渲染无限分配。
 
 JS/WASM 的快慢取决于输入、滤镜、宿主和拷贝成本。页面对比使用当前预览和管线，每引擎预热一次，再运行十次取平均；包含像素复制和计算，不含解码、绘制或 Worker 通信。可复现的 Node.js 基准：
 
@@ -137,7 +137,7 @@ JS/WASM 的快慢取决于输入、滤镜、宿主和拷贝成本。页面对比
 node scripts/benchmark.mjs
 ```
 
-脚本报告 Node/操作系统/CPU、固定输入与操作、预热/采样次数、median/p95 和 WASM 内存；先校验两引擎像素一致，再计时。这些结果不代表浏览器性能，也不构成通用速度倍率。
+脚本对比旧 copy-on-write JS 管线、普通 `Pipeline::apply`、显式原地 JS 管线和 WASM，覆盖 point-only 与 neighborhood-heavy 两组负载，报告 Node/操作系统/CPU、固定输入与操作、预热/采样次数、median/p95 和 WASM 内存；先校验四引擎像素一致，再计时。2026-12-01 本机固定 512×512 样本的中位数：point-only 分别为 101.33、54.72、47.05、74.16 ms，neighborhood-heavy 分别为 205.00、196.89、215.79、131.41 ms。这些结果不代表浏览器性能，也不构成通用速度倍率。
 
 ## CLI
 

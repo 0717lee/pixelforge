@@ -15,8 +15,8 @@ export function browserCodecKind(value) {
  * Decode WebP or AVIF with the browser's native image decoder.
  *
  * Returns a short-lived ImageBitmap/Image; call `close()` after drawing it
- * to release its resources. The playground edits one frame; decoding an
- * animation into a frame sequence is outside this adapter's contract.
+ * to release its resources. This adapter handles still/browser frames; AVIF
+ * animation decoding lives in `avif-animation.js` and uses MoonAV1.
  */
 export async function decodeBrowserImage(blob, expectedKind = null) {
   if (!blob || typeof blob !== "object") throw new TypeError("decodeBrowserImage expects a Blob");

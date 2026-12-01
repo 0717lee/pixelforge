@@ -1,8 +1,9 @@
 # Releasing PixelForge
 
-This checkout documents **0.19.0**. Its source package, CLI, installation
-instructions and GitHub release use the same version. It includes breaking
-AV1/AVIF API removal; do not overwrite old tags or reuse published package versions.
+This checkout documents **0.21.0**. Its source package, CLI, installation
+instructions and GitHub release use the same version. It adds owned/in-place
+pipeline execution and MoonAV1 AVIF animation decoding; do not overwrite old tags
+or reuse published package versions.
 
 ## Prepare the release
 
@@ -24,17 +25,38 @@ AV1/AVIF API removal; do not overwrite old tags or reuse published package versi
 ## Publish and verify
 
 Publish the approved commit with `moon publish`, and create GitHub tag/release
-`v0.19.0` from the same commit. Use the release description below. After the
+`v0.21.0` from the same commit. Use the release description below. After the
 registry updates, verify its version label, README, generated API and a fresh
-`moon add 0717lee/pixelforge@0.19.0` quickstart. Confirm the GitHub release points
+`moon add 0717lee/pixelforge@0.21.0` quickstart. Confirm the GitHub release points
 to the approved commit and its CI is green. Update the release status in the
 handoff with the registry and release links.
 
-Historical `0.18.0` documentation describes that package and should remain
-available. Publishing a new version updates the latest package documentation;
-editing `main` alone does not change the registry's published README.
+Historical `0.18.0` and `0.19.0` documentation describes those packages and
+should remain available. Publishing a new version updates the latest package
+documentation; editing `main` alone does not change the registry's published
+README.
 
-## 0.19.0 release description
+## 0.21.0 release description
+
+Title: **0.21.0 — owned pipelines and AVIF animation**
+
+Ordinary `Pipeline::apply` now copies the source once, mutates point-operation
+and flip buffers, and rebinds neighborhood results directly without copying them
+back. Explicit `apply_filter_in_place` and `apply_pipeline_in_place` remain
+pointer-stable for caller-owned buffers. Empty, point-only, neighborhood-heavy
+and mixed pipelines stay byte-identical to the previous copy-on-write output.
+
+This release also adds MoonAV1-backed `avif_decode_animation`,
+`AvifAnimation` frame/timing APIs, looping timestamp selection and a single-frame
+convenience decoder. The Playground gains AVIF animation playback, pause,
+previous/next frame and timeline controls while still-image AVIF and WebP use
+browser decoding.
+
+The reproducible benchmark now compares legacy copy-on-write filters, ordinary
+`Pipeline::apply`, explicit in-place filters and WASM across point-only and
+neighborhood-heavy workloads after checking pixel equality.
+
+## Historical 0.19.0 release description
 
 Title: **0.19.0 — WASM memory, resize and BigTIFF fixes**
 

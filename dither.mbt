@@ -44,6 +44,11 @@ fn quantize(v : Int, levels : Int) -> Int {
 /// `[2, 256]`). The image is first reduced to luma; error diffuses in a
 /// left-to-right, top-to-bottom scan. Output is gray; alpha preserved.
 pub fn Image::dither_grayscale(self : Image, levels : Int) -> Image {
+  self.copy().dither_grayscale_in_place(levels)
+}
+
+///|
+fn Image::dither_grayscale_in_place(self : Image, levels : Int) -> Image {
   let l = if levels < 2 { 2 } else if levels > 256 { 256 } else { levels }
   let w = self.width
   let h = self.height
@@ -57,7 +62,6 @@ pub fn Image::dither_grayscale(self : Image, levels : Int) -> Image {
       ) /
       1000
   }
-  let out = Image::new(w, h)
   for y in 0..<h {
     for x in 0..<w {
       let old = buf[y * w + x]
@@ -65,13 +69,12 @@ pub fn Image::dither_grayscale(self : Image, levels : Int) -> Image {
       diffuse(buf, w, h, x, y, old - newv)
       let b = clamp_byte(newv)
       let base = (y * w + x) * 4
-      out.data[base] = b
-      out.data[base + 1] = b
-      out.data[base + 2] = b
-      out.data[base + 3] = self.data[base + 3]
+      self.data[base] = b
+      self.data[base + 1] = b
+      self.data[base + 2] = b
     }
   }
-  out
+  self
 }
 
 ///|
@@ -79,4 +82,9 @@ pub fn Image::dither_grayscale(self : Image, levels : Int) -> Image {
 /// look. Equivalent to `dither_grayscale(2)`.
 pub fn Image::dither_mono(self : Image) -> Image {
   self.dither_grayscale(2)
+}
+
+///|
+fn Image::dither_mono_in_place(self : Image) -> Image {
+  self.dither_grayscale_in_place(2)
 }

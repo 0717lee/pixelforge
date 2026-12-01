@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.21.0 (2026-12-01)
+
+- Optimize ordinary `Pipeline::apply` with a private owned path: copy the
+  source once, mutate point/flip buffers and rebind neighborhood results without
+  copying them back. Explicit in-place APIs remain pointer-stable, and outputs
+  stay byte-identical.
+- Add true in-place filter kernels for point operations and flips, plus
+  `Image::apply_filter_in_place` and `Image::apply_pipeline_in_place`.
+  Existing copy-on-write filter and `Pipeline::apply` outputs remain unchanged;
+  neighborhood operations use one temporary result.
+- Make WASM `process_in_place` reuse the caller's linear-memory pixels for
+  point operations and flips instead of copying a full result after every step.
+- Add the Web `apply_pipeline_in_place` binding and use it for both Playground
+  main-thread and Worker JS pipelines; single-filter `apply_filter` remains
+  copy-on-write.
+- Add MoonAV1-backed `avif_decode_animation`, `AvifAnimation` frame/timing APIs,
+  looping timestamp selection and a single-frame convenience decoder.
+  Timestamp selection rejects nonpositive frame durations, signed 32-bit
+  timeline accumulation overflow and frame-end overflow.
+- Add AVIF animation playback, pause, previous/next frame and timeline controls
+  to the Playground while retaining browser decoding for still AVIF and WebP.
+
 ## 0.20.5 (2026-11-28)
 
 - Fix the native CLI version banner and the README install commands, which

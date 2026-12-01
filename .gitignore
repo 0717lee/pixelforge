@@ -10,3 +10,4 @@ _screenshots/
 申报*.md
 *.pdf
 __pycache__/
+!assets/avif/animation.avif

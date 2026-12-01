@@ -63,6 +63,22 @@ for (const wasm of [true, false]) {
         assert.deepEqual(new Uint8Array(result.buffer), apply_filter(Uint8Array.of(10,20,30,255,40,50,60,128), 2, 1, 1, 0));
       }
     }
+    const mixedOps = [
+      { id: 1, amount: 0 }, { id: 2, amount: 10 }, { id: 4, amount: 0 },
+      { id: 14, amount: 0 }, { id: 9, amount: 0 },
+    ];
+    const mixedSource = Uint8Array.of(10, 20, 30, 255, 40, 50, 60, 128);
+    let mixedExpected = mixedSource;
+    for (const op of mixedOps) mixedExpected = apply_filter(mixedExpected, 2, 1, op.id, op.amount);
+    for (const engine of wasm ? ["js", "wasm"] : ["js"]) {
+      const result = await request(engine, { ops: mixedOps });
+      assert.equal(result.error, undefined);
+      assert.equal(result.engine, engine);
+      assert.deepEqual(new Uint8Array(result.buffer), mixedExpected, `${engine} Worker mixed pipeline must match legacy filters`);
+    }
+    const empty = await request("js", { ops: [] });
+    assert.equal(empty.error, undefined);
+    assert.deepEqual(new Uint8Array(empty.buffer), Uint8Array.of(10, 20, 30, 255, 40, 50, 60, 128));
     for (const overrides of [{w:0}, {buffer:new Uint8Array(8)}, {ops:{}}, {ops:[{id:1, amount:Infinity}]}]) {
       assert.ok((await request("js", overrides)).error);
     }
@@ -73,4 +89,4 @@ for (const wasm of [true, false]) {
     await worker.terminate();
   }
 }
-console.log("OK Worker: real JS/WASM pixels, explicit unavailable engine, transfer ownership, validation and recovery");
+console.log("OK Worker: real JS/WASM pixels, mixed pipelines, empty identity, explicit unavailable engine, transfer ownership, validation and recovery");

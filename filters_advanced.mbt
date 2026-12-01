@@ -13,7 +13,12 @@ fn imin(a : Int, b : Int) -> Int {
 /// Sepia tone: the classic warm photographic look, using the widely used
 /// Microsoft sepia coefficients scaled by 1000 for exact integer math.
 pub fn Image::sepia(self : Image) -> Image {
-  self.map_rgb(fn(r, g, b) {
+  self.copy().sepia_in_place()
+}
+
+///|
+fn Image::sepia_in_place(self : Image) -> Image {
+  self.map_rgb_in_place(fn(r, g, b) {
     let nr = (393 * r + 769 * g + 189 * b) / 1000
     let ng = (349 * r + 686 * g + 168 * b) / 1000
     let nb = (272 * r + 534 * g + 131 * b) / 1000
@@ -25,7 +30,12 @@ pub fn Image::sepia(self : Image) -> Image {
 /// Binary threshold: pixels whose luma is at least `level` become white, the
 /// rest black. Useful for masks and high-contrast stylization.
 pub fn Image::threshold(self : Image, level : Int) -> Image {
-  self.map_rgb(fn(r, g, b) {
+  self.copy().threshold_in_place(level)
+}
+
+///|
+fn Image::threshold_in_place(self : Image, level : Int) -> Image {
+  self.map_rgb_in_place(fn(r, g, b) {
     let y = (299 * r + 587 * g + 114 * b) / 1000
     let v = if y >= level { 255 } else { 0 }
     (v, v, v)
@@ -124,6 +134,11 @@ pub fn Image::median(self : Image) -> Image {
 /// contrast. Builds the luma histogram, integrates it into a CDF, then remaps
 /// every pixel through the normalized CDF. Output is grayscale.
 pub fn Image::histogram_equalize(self : Image) -> Image {
+  self.copy().histogram_equalize_in_place()
+}
+
+///|
+fn Image::histogram_equalize_in_place(self : Image) -> Image {
   let n = self.pixel_count()
   let hist = FixedArray::make(256, 0)
   for p in 0..<n {
@@ -158,7 +173,7 @@ pub fn Image::histogram_equalize(self : Image) -> Image {
       ((cdf[i] - cdf_min).to_int64() * 255L / denom.to_int64()).to_int()
     }
   }
-  self.map_rgb(fn(r, g, b) {
+  self.map_rgb_in_place(fn(r, g, b) {
     let y = (299 * r + 587 * g + 114 * b) / 1000
     let e = lut[y]
     (e, e, e)
@@ -170,8 +185,13 @@ pub fn Image::histogram_equalize(self : Image) -> Image {
 /// spaced tones, producing the classic poster/print look. `levels` is clamped
 /// into `[2, 256]`; pure integer math keeps results exactly reproducible.
 pub fn Image::posterize(self : Image, levels : Int) -> Image {
+  self.copy().posterize_in_place(levels)
+}
+
+///|
+fn Image::posterize_in_place(self : Image, levels : Int) -> Image {
   let l = if levels < 2 { 2 } else if levels > 256 { 256 } else { levels }
-  self.map_rgb(fn(r, g, b) {
+  self.map_rgb_in_place(fn(r, g, b) {
     let q = fn(c : Int) -> Int { c * l / 256 * 255 / (l - 1) }
     (q(r), q(g), q(b))
   })

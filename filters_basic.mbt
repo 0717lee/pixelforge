@@ -7,7 +7,17 @@ pub fn Image::map_rgb(
   self : Image,
   transform : (Int, Int, Int) -> (Int, Int, Int),
 ) -> Image {
-  let out = self.copy()
+  self.copy().map_rgb_in_place(transform)
+}
+
+///|
+/// Applies `transform` directly to the owned pixel buffer and returns `self`.
+/// Alpha is never written. Callers that need copy-on-write semantics should
+/// use `map_rgb` or `apply_filter_in_place` on a copy.
+fn Image::map_rgb_in_place(
+  self : Image,
+  transform : (Int, Int, Int) -> (Int, Int, Int),
+) -> Image {
   let n = self.pixel_count()
   for p in 0..<n {
     let base = p * 4
@@ -15,12 +25,11 @@ pub fn Image::map_rgb(
     let g = self.data[base + 1].to_int()
     let b = self.data[base + 2].to_int()
     let (nr, ng, nb) = transform(r, g, b)
-    out.data[base] = clamp_byte(nr)
-    out.data[base + 1] = clamp_byte(ng)
-    out.data[base + 2] = clamp_byte(nb)
-    // alpha at (base + 3) is preserved by the initial copy.
+    self.data[base] = clamp_byte(nr)
+    self.data[base + 1] = clamp_byte(ng)
+    self.data[base + 2] = clamp_byte(nb)
   }
-  out
+  self
 }
 
 ///|
@@ -28,7 +37,12 @@ pub fn Image::map_rgb(
 /// (0.299, 0.587, 0.114). The weights are scaled by 1000 so the whole
 /// computation stays in integer arithmetic and is bit-for-bit reproducible.
 pub fn Image::grayscale(self : Image) -> Image {
-  self.map_rgb(fn(r, g, b) {
+  self.copy().grayscale_in_place()
+}
+
+///|
+fn Image::grayscale_in_place(self : Image) -> Image {
+  self.map_rgb_in_place(fn(r, g, b) {
     let y = (299 * r + 587 * g + 114 * b) / 1000
     (y, y, y)
   })
@@ -37,21 +51,36 @@ pub fn Image::grayscale(self : Image) -> Image {
 ///|
 /// Produces the photographic negative by flipping each channel around 255.
 pub fn Image::invert(self : Image) -> Image {
-  self.map_rgb(fn(r, g, b) { (255 - r, 255 - g, 255 - b) })
+  self.copy().invert_in_place()
+}
+
+///|
+fn Image::invert_in_place(self : Image) -> Image {
+  self.map_rgb_in_place(fn(r, g, b) { (255 - r, 255 - g, 255 - b) })
 }
 
 ///|
 /// Shifts every channel by `delta` (negative darkens, positive brightens).
 /// Out-of-range results saturate at 0 and 255.
 pub fn Image::brightness(self : Image, delta : Int) -> Image {
-  self.map_rgb(fn(r, g, b) { (r + delta, g + delta, b + delta) })
+  self.copy().brightness_in_place(delta)
+}
+
+///|
+fn Image::brightness_in_place(self : Image, delta : Int) -> Image {
+  self.map_rgb_in_place(fn(r, g, b) { (r + delta, g + delta, b + delta) })
 }
 
 ///|
 /// Scales contrast around the 128 mid-gray point. `factor > 1.0` boosts
 /// contrast, `0.0 < factor < 1.0` flattens it, and `1.0` is a no-op.
 pub fn Image::contrast(self : Image, factor : Double) -> Image {
-  self.map_rgb(fn(r, g, b) {
+  self.copy().contrast_in_place(factor)
+}
+
+///|
+fn Image::contrast_in_place(self : Image, factor : Double) -> Image {
+  self.map_rgb_in_place(fn(r, g, b) {
     let apply = fn(c : Int) -> Int {
       ((c.to_double() - 128.0) * factor + 128.0).to_int()
     }

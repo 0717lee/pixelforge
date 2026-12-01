@@ -116,17 +116,41 @@ pub fn Pipeline::is_empty(self : Pipeline) -> Bool {
 }
 
 ///|
-/// Applies each operation in insertion order.
+/// Applies each operation in insertion order to one owned copy of `image`.
+/// The source remains unchanged; point operations and flips mutate the current
+/// buffer, while neighborhood operations rebind to their new result without
+/// copying it back.
 pub fn Pipeline::apply(self : Pipeline, image : Image) -> Image {
-  if self.operations.length() == 0 {
-    return image.copy()
+  let mut out = image.copy()
+  for filter in self.operations {
+    let (filter_id, amount) = filter.dispatch()
+    out = out.apply_filter_owned(filter_id, amount)
   }
+  out
+}
+
+///|
+/// Applies each operation in insertion order directly to `image`'s owned
+/// buffer and returns the same image. Point operations and flips do not
+/// allocate a full-image result; neighborhood operations use one temporary
+/// result. An empty pipeline is an identity.
+pub fn Pipeline::apply_in_place(self : Pipeline, image : Image) -> Image {
   let mut out = image
   for filter in self.operations {
     let (filter_id, amount) = filter.dispatch()
-    out = out.apply_filter_id(filter_id, amount)
+    out = out.apply_filter_in_place(filter_id, amount)
   }
   out
+}
+
+///|
+/// Applies a typed filter pipeline in place. Use `apply_pipeline` for
+/// copy-on-write behavior.
+pub fn Image::apply_pipeline_in_place(
+  self : Image,
+  pipeline : Pipeline,
+) -> Image {
+  pipeline.apply_in_place(self)
 }
 
 ///|

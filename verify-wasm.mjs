@@ -5,7 +5,7 @@
 // fresh clone without a MoonBit build.
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
-import { apply_filter } from "./web/dist/web.js";
+import { apply_filter, apply_pipeline_in_place } from "./web/dist/web.js";
 import { WasmPipeline } from "./web/wasm-pipeline.js";
 
 const bytes = await readFile(new URL("./web/dist/wasmcore.wasm", import.meta.url));
@@ -39,6 +39,7 @@ function runFilter(src, w, h, id, amount) {
   if (!Number.isInteger(r) || r < 0 || r + len > memory.buffer.byteLength) {
     throw new Error(`process returned invalid pointer ${r} for ${len} bytes`);
   }
+  assert.deepEqual(Array.from(new Uint8Array(memory.buffer).subarray(p, p + len)), src, "process must leave its source buffer unchanged");
   // Re-view memory in case process() grew it, then copy the result out.
   return Array.from(new Uint8Array(memory.buffer).subarray(r, r + len));
 }
@@ -70,6 +71,10 @@ const check = (label, got, want) => {
 };
 
 const src = [100, 200, 30, 128, 0, 0, 0, 255, 255, 255, 255, 255, 10, 20, 30, 40];
+const jsSingleInput = Uint8ClampedArray.from(src);
+const jsSingleOutput = apply_filter(jsSingleInput, 2, 2, 1, 0);
+assert.deepEqual(Array.from(jsSingleInput), src, "single-filter JS API must leave its source buffer unchanged");
+assert.notStrictEqual(jsSingleOutput, jsSingleInput, "single-filter JS API must return a new buffer");
 check("wasm invert (id 1)", runFilter(src, 2, 2, 1, 0), [155, 55, 225, 128, 255, 255, 255, 255, 0, 0, 0, 255, 245, 235, 225, 40]);
 check("wasm grayscale (id 0)", runFilter(src, 2, 2, 0, 0), [150, 150, 150, 128, 0, 0, 0, 255, 255, 255, 255, 255, 18, 18, 18, 40]);
 // A convolution filter allocates internally — good pointer-stability stress.
@@ -98,6 +103,62 @@ const pixels = Uint8ClampedArray.from({ length: 256 * 256 * 4 }, (_, i) => i % 2
 const operations = [{ id: 1, amount: 0 }, { id: 4, amount: 0 }, { id: 2, amount: 10 }];
 let expected = pixels;
 for (const { id, amount } of operations) expected = apply_filter(expected, 256, 256, id, amount);
+const pointOps = [
+  { id: 0, amount: 0 }, { id: 1, amount: 0 }, { id: 2, amount: 17 },
+  { id: 3, amount: 1.25 }, { id: 9, amount: 0 }, { id: 14, amount: 0 },
+  { id: 15, amount: 0 }, { id: 16, amount: 5 }, { id: 17, amount: 1.4 },
+  { id: 18, amount: 0.65 },
+];
+const pointSrc = Uint8ClampedArray.from({ length: 3 * 2 * 4 }, (_, i) => (i * 47 + 13) % 256);
+for (const op of pointOps) {
+  assert.deepEqual(
+    Array.from(runPipelineInPlace(pointSrc, 3, 2, [[op.id, op.amount]])),
+    Array.from(apply_filter(pointSrc, 3, 2, op.id, op.amount)),
+    `JS/WASM point filter ${op.id} must match byte for byte`,
+  );
+}
+
+const mixedOps = [
+  { id: 2, amount: 9 }, { id: 4, amount: 0 }, { id: 14, amount: 0 },
+  { id: 5, amount: 0 }, { id: 9, amount: 0 }, { id: 12, amount: 0 },
+  { id: 15, amount: 0 }, { id: 16, amount: 5 },
+];
+let mixedExpected = pointSrc;
+for (const op of mixedOps) mixedExpected = apply_filter(mixedExpected, 3, 2, op.id, op.amount);
+const jsMixedInput = Uint8ClampedArray.from(pointSrc);
+const jsMixedReturned = apply_pipeline_in_place(
+  jsMixedInput, 3, 2, mixedOps.map(op => op.id), mixedOps.map(op => op.amount),
+);
+assert.strictEqual(jsMixedReturned, jsMixedInput, "JS pipeline must return the same buffer object");
+assert.deepEqual(Array.from(jsMixedInput), Array.from(mixedExpected), "JS in-place mixed pipeline must match legacy filters");
+assert.deepEqual(
+  runPipelineInPlace(pointSrc, 3, 2, mixedOps.map(op => [op.id, op.amount])),
+  Array.from(mixedExpected),
+  "WASM mixed pipeline must match legacy filters",
+);
+const emptyInput = Uint8ClampedArray.from(src);
+const emptyReturned = apply_pipeline_in_place(emptyInput, 2, 2, [], []);
+assert.strictEqual(emptyReturned, emptyInput, "empty JS pipeline must return the same buffer object");
+assert.deepEqual(Array.from(emptyInput), src, "empty JS pipeline must preserve every byte");
+assert.throws(
+  () => apply_pipeline_in_place(Uint8ClampedArray.from(src), 2, 2, [1], []),
+  /filter_ids and amounts/,
+  "JS pipeline binding must reject mismatched operation arrays",
+);
+console.log("PASS JS pipeline: source ownership, in-place return, empty identity and mixed legacy parity");
+
+const pointPipeline = new WasmPipeline(await WebAssembly.compile(bytes));
+const smallPixels = Uint8ClampedArray.from({ length: 32 * 32 * 4 }, (_, i) => (i * 31 + 7) % 256);
+let pointExpected = smallPixels;
+for (const op of pointOps) pointExpected = apply_filter(pointExpected, 32, 32, op.id, op.amount);
+for (let i = 0; i < 10; i++) pointPipeline.apply(smallPixels, 32, 32, pointOps);
+const pointWarmBytes = pointPipeline.instance.exports.memory.buffer.byteLength;
+let pointLast;
+for (let i = 0; i < 300; i++) pointLast = pointPipeline.apply(smallPixels, 32, 32, pointOps);
+assert.equal(pointPipeline.instance.exports.memory.buffer.byteLength, pointWarmBytes, "point-only pipelines must not grow linear memory after warmup");
+assert.deepEqual(Array.from(pointLast), Array.from(pointExpected));
+console.log(`PASS 300 point-only renders: stable WASM memory at ${pointWarmBytes} bytes, JS/WASM pixels agree`);
+
 const first = pipeline.apply(pixels, 256, 256, operations);
 assert.deepEqual(Array.from(first), Array.from(expected));
 for (let i = 0; i < 5; i++) pipeline.apply(pixels, 256, 256, operations);

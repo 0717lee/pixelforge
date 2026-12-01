@@ -4,6 +4,10 @@ package "0717lee/pixelforge"
 // Values
 pub fn avif_decode(Array[Byte]) -> Image?
 
+pub fn avif_decode_animation(Array[Byte]) -> AvifAnimation?
+
+pub fn avif_decode_animation_frame(Array[Byte], Int32) -> Image?
+
 pub fn avif_encode(Image) -> Array[Byte]
 
 pub fn bmp_decode(Array[Byte]) -> Image?
@@ -73,6 +77,24 @@ pub fn Affine::scaling(Double, Double) -> Self
 pub fn Affine::shear(Double, Double) -> Self
 pub fn Affine::then(Self, Self) -> Self
 pub fn Affine::translation(Double, Double) -> Self
+
+pub struct AvifAnimation {
+  timescale : Int32
+  frames : Array[AvifAnimationFrame]
+}
+pub fn AvifAnimation::duration(Self) -> Int32
+pub fn AvifAnimation::frame_at(Self, Int32) -> AvifAnimationFrame?
+pub fn AvifAnimation::frame_at_timestamp(Self, Int32) -> AvifAnimationFrame?
+pub fn AvifAnimation::frame_count(Self) -> Int32
+
+pub struct AvifAnimationFrame {
+  index : Int32
+  timestamp : Int32
+  duration : Int32
+  timescale : Int32
+  image : Image
+}
+pub fn AvifAnimationFrame::delay_ms(Self) -> Int32
 
 pub(all) enum BlendMode {
   Normal
@@ -162,7 +184,9 @@ pub fn Image::add_salt_pepper(Self, UInt64, Double) -> Self
 pub fn Image::adjust_lightness(Self, Double) -> Self
 pub fn Image::affine(Self, Affine) -> Self
 pub fn Image::apply_filter_id(Self, Int32, Double) -> Self
+pub fn Image::apply_filter_in_place(Self, Int32, Double) -> Self
 pub fn Image::apply_pipeline(Self, Pipeline) -> Self
+pub fn Image::apply_pipeline_in_place(Self, Pipeline) -> Self
 pub fn Image::auto_contrast(Self) -> Self
 pub fn Image::average_hash(Self) -> UInt64
 pub fn Image::bilateral(Self, Int32, Double, Double) -> Self
@@ -317,6 +341,7 @@ pub struct Pipeline {
 }
 pub fn Pipeline::append(Self, Filter) -> Self
 pub fn Pipeline::apply(Self, Image) -> Image
+pub fn Pipeline::apply_in_place(Self, Image) -> Image
 pub fn Pipeline::from_filter(Filter) -> Self
 pub fn Pipeline::is_empty(Self) -> Bool
 pub fn Pipeline::length(Self) -> Int32

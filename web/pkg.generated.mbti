@@ -1,8 +1,26 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "0717lee/pixelforge/web"
 
+import {
+  "0717lee/pixelforge",
+}
+
 // Values
 pub fn apply_filter(FixedArray[Byte], Int32, Int32, Int32, Double) -> FixedArray[Byte]
+
+pub fn apply_pipeline(FixedArray[Byte], Int32, Int32, FixedArray[Int32], FixedArray[Double]) -> FixedArray[Byte]
+
+pub fn apply_pipeline_in_place(FixedArray[Byte], Int32, Int32, FixedArray[Int32], FixedArray[Double]) -> FixedArray[Byte]
+
+pub fn avif_animation_decode(FixedArray[Byte]) -> @pixelforge.AvifAnimation?
+
+pub fn avif_animation_frame_at_timestamp(@pixelforge.AvifAnimation, Int32) -> FixedArray[Int32]?
+
+pub fn avif_animation_frame_count(@pixelforge.AvifAnimation) -> Int32
+
+pub fn avif_animation_frame_info(@pixelforge.AvifAnimation, Int32) -> FixedArray[Int32]?
+
+pub fn avif_animation_frame_rgba(@pixelforge.AvifAnimation, Int32) -> FixedArray[Byte]?
 
 pub fn encode_png(FixedArray[Byte], Int32, Int32) -> FixedArray[Byte]
 

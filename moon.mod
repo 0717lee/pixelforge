@@ -1,6 +1,6 @@
 name = "0717lee/pixelforge"
 
-version = "0.20.5"
+version = "0.21.0"
 
 readme = "README.md"
 

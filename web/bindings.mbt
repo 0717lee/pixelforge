@@ -17,6 +17,78 @@ pub fn apply_filter(
 }
 
 ///|
+/// Applies a typed filter pipeline through the ordinary copy-on-write
+/// `Pipeline::apply` path and returns a new buffer. This is primarily useful
+/// for benchmarks that compare the single-copy pipeline with legacy
+/// copy-on-write filters and the explicit in-place binding.
+#export_name("apply_pipeline")
+pub fn apply_pipeline(
+  data : FixedArray[Byte],
+  width : Int,
+  height : Int,
+  filter_ids : FixedArray[Int],
+  amounts : FixedArray[Double],
+) -> FixedArray[Byte] {
+  if filter_ids.length() != amounts.length() {
+    abort("apply_pipeline: filter_ids and amounts must have equal length")
+  }
+  let mut pipeline = @pixelforge.Pipeline::new()
+  for i in 0..<filter_ids.length() {
+    let filter = match filter_ids[i] {
+      0 => @pixelforge.Filter::Grayscale
+      1 => @pixelforge.Filter::Invert
+      2 => @pixelforge.Filter::Brightness(amounts[i].to_int())
+      3 => @pixelforge.Filter::Contrast(amounts[i])
+      4 => @pixelforge.Filter::Blur
+      5 => @pixelforge.Filter::Sharpen
+      6 => @pixelforge.Filter::Emboss
+      7 => @pixelforge.Filter::Edges
+      8 => @pixelforge.Filter::Sobel
+      9 => @pixelforge.Filter::Sepia
+      10 => @pixelforge.Filter::Threshold(amounts[i].to_int())
+      11 => @pixelforge.Filter::Pixelate(amounts[i].to_int())
+      12 => @pixelforge.Filter::Median
+      13 => @pixelforge.Filter::HistogramEqualize
+      14 => @pixelforge.Filter::FlipHorizontal
+      15 => @pixelforge.Filter::FlipVertical
+      16 => @pixelforge.Filter::Posterize(amounts[i].to_int())
+      17 => @pixelforge.Filter::Gamma(amounts[i])
+      18 => @pixelforge.Filter::Vignette(amounts[i])
+      19 => @pixelforge.Filter::Scharr
+      20 => @pixelforge.Filter::Canny(amounts[i].to_int())
+      21 => @pixelforge.Filter::Otsu
+      22 => @pixelforge.Filter::DitherMono
+      _ => abort("apply_pipeline: unknown filter id \{filter_ids[i]}")
+    }
+    pipeline = pipeline.append(filter)
+  }
+  @pixelforge.Image::from_bytes(width, height, data).apply_pipeline(pipeline).data
+}
+
+///|
+/// Applies a complete numeric filter pipeline directly to `data` and returns
+/// the same buffer. `filter_ids` and `amounts` are parallel arrays; their
+/// lengths must match. The single-filter `apply_filter` API remains
+/// copy-on-write for callers that need an unchanged source buffer.
+#export_name("apply_pipeline_in_place")
+pub fn apply_pipeline_in_place(
+  data : FixedArray[Byte],
+  width : Int,
+  height : Int,
+  filter_ids : FixedArray[Int],
+  amounts : FixedArray[Double],
+) -> FixedArray[Byte] {
+  if filter_ids.length() != amounts.length() {
+    abort("apply_pipeline_in_place: filter_ids and amounts must have equal length")
+  }
+  let image = @pixelforge.Image::from_bytes(width, height, data)
+  for i in 0..<filter_ids.length() {
+    ignore(image.apply_filter_in_place(filter_ids[i], amounts[i]))
+  }
+  image.data
+}
+
+///|
 /// Encodes an RGBA buffer as a PNG file using the library's own pure-MoonBit
 /// encoder (`@pixelforge.png_encode`), so the playground's download button
 /// exercises the codec instead of `canvas.toBlob`. Returns the file bytes as
@@ -48,4 +120,74 @@ pub fn luma_histogram(
   height : Int,
 ) -> FixedArray[Int] {
   @pixelforge.Image::from_bytes(width, height, data).histogram_luma()
+}
+
+///|
+fn animation_frame_info(
+  frame : @pixelforge.AvifAnimationFrame,
+) -> FixedArray[Int] {
+  FixedArray::makei(6, fn(i) {
+    match i {
+      0 => frame.index
+      1 => frame.timestamp
+      2 => frame.duration
+      3 => frame.timescale
+      4 => frame.image.width
+      5 => frame.image.height
+      _ => 0
+    }
+  })
+}
+
+///|
+/// Decodes an AVIF animation once and returns an owned handle for the
+/// Playground. Static or invalid input returns None.
+#export_name("avif_animation_decode")
+pub fn avif_animation_decode(
+  data : FixedArray[Byte],
+) -> @pixelforge.AvifAnimation? {
+  let bytes : Array[Byte] = []
+  for byte in data {
+    bytes.push(byte)
+  }
+  @pixelforge.avif_decode_animation(bytes)
+}
+
+///|
+#export_name("avif_animation_frame_count")
+pub fn avif_animation_frame_count(
+  animation : @pixelforge.AvifAnimation,
+) -> Int {
+  animation.frame_count()
+}
+
+///|
+/// Returns [index, timestamp, duration, timescale, width, height].
+#export_name("avif_animation_frame_info")
+pub fn avif_animation_frame_info(
+  animation : @pixelforge.AvifAnimation,
+  index : Int,
+) -> FixedArray[Int]? {
+  animation.frame_at(index).map(animation_frame_info)
+}
+
+///|
+/// Returns the same metadata shape for a looping media timestamp.
+#export_name("avif_animation_frame_at_timestamp")
+pub fn avif_animation_frame_at_timestamp(
+  animation : @pixelforge.AvifAnimation,
+  timestamp : Int,
+) -> FixedArray[Int]? {
+  animation.frame_at_timestamp(timestamp).map(animation_frame_info)
+}
+
+///|
+/// Returns the selected frame's owned RGBA8 pixels. The buffer remains valid
+/// for the lifetime of the animation handle and must be treated as read-only.
+#export_name("avif_animation_frame_rgba")
+pub fn avif_animation_frame_rgba(
+  animation : @pixelforge.AvifAnimation,
+  index : Int,
+) -> FixedArray[Byte]? {
+  animation.frame_at(index).map(frame => frame.image.data)
 }

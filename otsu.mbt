@@ -70,8 +70,13 @@ pub fn Image::otsu_threshold(self : Image) -> Int {
 /// grayscale image. Pixels with luma greater than the computed threshold
 /// become white.
 pub fn Image::otsu(self : Image) -> Image {
+  self.copy().otsu_in_place()
+}
+
+///|
+fn Image::otsu_in_place(self : Image) -> Image {
   let t = self.otsu_threshold()
-  self.map_rgb(fn(r, g, b) {
+  self.map_rgb_in_place(fn(r, g, b) {
     let y = (299 * r + 587 * g + 114 * b) / 1000
     let v = if y > t { 255 } else { 0 }
     (v, v, v)

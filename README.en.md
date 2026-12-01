@@ -6,7 +6,7 @@
 
 PixelForge is a MoonBit RGBA8 library with filters, geometry, drawing, analysis and codecs, plus a native CLI and browser Playground. The core supports JavaScript, wasm-gc and native; the Playground also provides a linear-memory WebAssembly engine.
 
-**The current version is `0.20.5`.** It upgrades the `0717lee/moonav1` dependency to the latest `0.2.3` and clears all compiler warnings (used by `avif_decode(bytes)` and CLI AVIF input conversion), and builds with `moonc 1.0.0-rc1+3c0520448`. Read the [migration guide](docs/MIGRATION.md) before upgrading from `0.18.0`. The historical GitHub `v1.0.0` marker corresponds to the earlier `0.10.0` package, not the current version. See [CHANGELOG](CHANGELOG.md) for history.
+**The current version is `0.21.0`.** It adds true in-place filter kernels, a single-copy ordinary `Pipeline::apply`, MoonAV1 AVIF animation decoding and Playground playback controls. `avif_decode(bytes)` and CLI AVIF input conversion continue to use `0717lee/moonav1@0.2.3`, and builds use `moonc 1.0.0-rc1+3c0520448`. Read the [migration guide](docs/MIGRATION.md) before upgrading from `0.20.5`. The historical GitHub `v1.0.0` marker corresponds to the earlier `0.10.0` package, not the current version. See [CHANGELOG](CHANGELOG.md) for history.
 
 Development toolchain activation is described in [CONTRIBUTING](CONTRIBUTING.md); CI covers wasm-gc, js and native.
 
@@ -17,7 +17,7 @@ Install the [MoonBit toolchain](https://www.moonbitlang.com/download/), create a
 ```sh
 moon new pixel-demo --user demo_user
 cd pixel-demo
-moon add 0717lee/pixelforge@0.20.5
+moon add 0717lee/pixelforge@0.21.0
 ```
 
 Set `cmd/main/moon.pkg` to:
@@ -65,11 +65,11 @@ Run `moon run cmd/main`; expected output is `2x1 PNG round-trip OK`. Select anot
 | Geometry and drawing | Crop, pad, flips, rotation, affine matrices, nearest/bilinear/bicubic resize, lines/rectangles/circles, 5×7 bitmap text, source-over and eight blend modes |
 | Analysis and features | RGB/luma histograms and statistics, Otsu/Sauvola/local-mean thresholds, morphology, skeletons, components/region statistics/contours, Harris, HOG, LBP, integral images, distance transform, flood fill |
 | Comparison and noise | aHash/dHash/Hamming distance, MSE/PSNR/SSIM, deterministic Gaussian and salt-and-pepper noise, Floyd–Steinberg dithering |
-| Composition and traversal | Typed `Filter` / `Pipeline`, numeric dispatch, pixel-buffer-sharing `for_each_tile` / `for_each_row` |
+| Composition and traversal | Typed `Filter` / `Pipeline`, in-place `apply_filter_in_place` / `apply_pipeline_in_place`, numeric dispatch, pixel-buffer-sharing `for_each_tile` / `for_each_row` |
 
 Current public signatures are in [pkg.generated.mbti](pkg.generated.mbti); source documentation comments describe parameters. The [mooncakes API documentation](https://mooncakes.io/docs/0717lee/pixelforge) describes the published package.
 
-`Image` stores row-major RGBA bytes and requires `width * height * 4` bytes. `from_bytes` wraps the original buffer, so modifying it also changes the image; use `copy()` for independent ownership. Filters, geometry and pipelines return new images; `set_pixel`, drawing and text methods mutate images. Tiles and rows share their source pixels.
+`Image` stores row-major RGBA bytes and requires `width * height * 4` bytes. `from_bytes` wraps the original buffer, so modifying it also changes the image; use `copy()` for independent ownership. Filters, geometry and `Pipeline::apply` return new images; `Pipeline::apply` copies one working buffer, mutates point/flip buffers and rebinds neighborhood results without copying them back, leaving the source unchanged. `set_pixel`, drawing and text methods mutate images. Hosts that own a reusable buffer can explicitly call `Image::apply_filter_in_place(filter_id, amount)` or `Image::apply_pipeline_in_place(pipeline)`: point operations and flips write directly to the pixels, neighborhood operations use one temporary result, and an empty pipeline leaves the image unchanged. Tiles and rows share their source pixels.
 
 `mse` / `psnr` compare RGBA channels; `luma_mse` / `ssim` use Rec.601 luma and ignore alpha. `ssim` uses one population-statistics window over the whole image; equal-sized empty images return 1. By default, bilinear/bicubic resize interpolates RGBA channels independently without converting to premultiplied alpha.
 
@@ -89,7 +89,7 @@ bytes for same-size resizes. It uses encoded channel values, not linear light.
 
 ## Formats and backends
 
-“Core” means JavaScript, wasm-gc and native. Playground loading uses browser decoders, whose support is separate from the core codecs.
+“Core” means JavaScript, wasm-gc and native. The Playground uses browser decoders for still images and MoonAV1 for AVIF animations; their support is separate from the core codecs.
 
 | Format | Core decode | Core encode | Main boundaries |
 | --- | --- | --- | --- |
@@ -100,11 +100,11 @@ bytes for same-size resizes. It uses encoded channel values, not linear light.
 | JPEG | Yes | Yes | Baseline JPEG through `mizchi/image`; lossy, drops alpha; `jpeg_encode(image, quality)` |
 | WebP | Lossless VP8L | Lossless VP8L | Predictor, cross-color, subtract-green and color-indexing transforms; no lossy VP8 decoding |
 | TIFF | Subset | No | Classic: chunky 8-bit grayscale/RGB/RGBA, strips or tiles, uncompressed/PackBits/LZW/Deflate, Predictor=2; BigTIFF: one strip, uncompressed/PackBits/LZW, offsets and values within supported Int bounds |
-| AVIF | MoonAV1 RGBA8 decode | JS host adapter | `avif_decode` supports js/wasm-gc/native within MoonAV1 0.2.2's decoding limits; encoding accepts opaque images only and requires Canvas AVIF encoding in browsers; the dependency uses local `ffmpeg` in Node.js; native/wasm-gc encoding aborts |
+| AVIF | MoonAV1 RGBA8 still-image and animation decode | JS host adapter | `avif_decode` / `avif_decode_animation` support js/wasm-gc/native within MoonAV1 0.2.3's decoding limits; encoding accepts opaque images only and requires Canvas AVIF encoding in browsers; the dependency uses local `ffmpeg` in Node.js; native/wasm-gc encoding aborts |
 
 `detect_image_format()` recognizes signatures; `image_metadata()` reads supported dimensions. Neither proves that complete pixel data is decodable. TIFF/BigTIFF detection supports both byte orders. AVIF metadata follows the primary item's associated `ispe`; track-only sequences without primary-item dimensions are unsupported.
 
-`gif_decode_all()` returns frame images, offsets, delays, transparency indices and disposal metadata; callers handle playback and compositing. `gif_decode()` returns the first frame. `avif_decode()` returns an owned RGBA8 buffer for the primary AVIF image, including MoonAV1's still-image, alpha and grid paths. Invalid, unsupported or resource-limited inputs return `None`. This adapter does not expose animation playback.
+`gif_decode_all()` returns frame images, offsets, delays, transparency indices and disposal metadata; callers handle playback and compositing. `gif_decode()` returns the first frame. `avif_decode()` returns an owned RGBA8 buffer for the primary AVIF image, including MoonAV1's still-image, alpha and grid paths. Invalid, unsupported or resource-limited inputs return `None`. `avif_decode_animation(bytes)` returns an `AvifAnimation` whose frames own RGBA8 pixels and expose index, timestamp, duration and timescale. Use `frame_at(index)` for frame-number selection or `frame_at_timestamp(timestamp)` for looping media-time selection; `avif_decode_animation_frame(bytes, timestamp)` is the single-frame convenience entry point. Timestamp selection rejects nonpositive frame durations, total-duration overflow and frame-end overflow. MoonAV1 synchronizes color and auxiliary alpha tracks.
 
 Operators use `moonbitlang/core`; AVIF decoding uses `0717lee/moonav1`; JPEG decode/encode, WebP encoding and AVIF encoding use `mizchi/image`; the native CLI uses `moonbitlang/x/fs`. Dependency versions and attribution are in [moon.mod](moon.mod) and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md).
 
@@ -131,11 +131,11 @@ From the repository root, with Node.js 22 or newer:
 node serve.mjs
 ```
 
-Open [localhost:8123](http://localhost:8123). Upload, drag/drop or paste images; edit parameterized pipelines; undo/redo; switch JS/WASM or Worker mode; download PNG. GIF preview retains animation while processing edits the loaded frame. WebP/AVIF loading depends on browser support.
+Open [localhost:8123](http://localhost:8123). Upload, drag/drop or paste images; edit parameterized pipelines; undo/redo; switch JS/WASM or Worker mode; download PNG. Both JS main-thread and Worker pipelines call `apply_pipeline_in_place` once and reuse their owned pixel buffers; single-filter `apply_filter` still returns a new buffer. GIF preview retains animation while processing edits the loaded frame. AVIF animations are decoded by MoonAV1 and support looping playback, pause, previous/next frame and a timeline slider; the selected frame can enter the processing pipeline. Still AVIF and WebP continue to use browser decoding.
 
 Uploads are limited to 20 MiB, 16,000,000 pixels and an 8192-pixel side. Previews scale to a 1024-pixel longest edge; downloads use that resolution. Use the library or CLI for original-resolution processing.
 
-Main-thread and Worker processing share [WasmPipeline](web/wasm-pipeline.js): equal buffer lengths reuse one allocation; length changes replace the instance so old memory can be collected. Hosts using low-level `alloc` must also manage instance lifetimes instead of allocating indefinitely on every render.
+Main-thread and Worker processing share [WasmPipeline](web/wasm-pipeline.js): equal buffer lengths reuse one allocation; length changes replace the instance so old memory can be collected. `process_in_place` reuses the caller's buffer for point operations and flips, while neighborhood operations allocate one temporary result. Hosts using low-level `alloc` must also manage instance lifetimes instead of allocating indefinitely on every render.
 
 Relative speed depends on input, filters, host and copying costs. The page comparison uses the current preview and pipeline, warms each engine once, then averages ten runs. It includes pixel copies and computation, but excludes decoding, painting and Worker messaging. Run the reproducible Node.js benchmark with:
 
@@ -143,7 +143,7 @@ Relative speed depends on input, filters, host and copying costs. The page compa
 node scripts/benchmark.mjs
 ```
 
-It reports Node/OS/CPU, fixed input and operations, warmup/sample counts, median/p95 and WASM memory, and checks pixel equality before timing. Results do not describe browser performance or imply a universal speed ratio.
+It compares the legacy copy-on-write JS pipeline, ordinary `Pipeline::apply`, the explicit in-place JS pipeline and WASM across point-only and neighborhood-heavy workloads, reporting Node/OS/CPU, fixed input and operations, warmup/sample counts, median/p95 and WASM memory after checking pixel equality. On 2026-12-01, the local fixed 512x512 medians were 101.33, 54.72, 47.05 and 74.16 ms for point-only, and 205.00, 196.89, 215.79 and 131.41 ms for neighborhood-heavy. Results do not describe browser performance or imply a universal speed ratio.
 
 ## CLI
 

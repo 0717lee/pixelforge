@@ -1,10 +1,51 @@
-# 0.18.0 → 0.19.0
+# Migration notes
 
-本文记录已发布的 0.19.0 迁移。未发布开发版新增 `avif_decode(bytes)`，通过
-`0717lee/moonav1@0.2.3` 返回 RGBA8，并支持 CLI AVIF 输入；其余旧 AV1
-接口仍不导出。This guide describes the published 0.19.0 migration. The
-unreleased checkout adds `avif_decode(bytes)` and CLI AVIF input through
-MoonAV1 0.2.3; other former AV1 APIs remain removed.
+## 0.20.5 → 0.21.0
+
+### 简体中文
+
+普通 `Pipeline::apply` 仍返回新图像并保持源图不变，但现在只复制一次工作缓冲，
+点运算和翻转原地执行，邻域滤镜直接 rebind 到新 `Image` 且不回拷；空管线、点运算、
+邻域重负载和混合管线的输出与旧实现逐字节一致，调用方无需修改。
+
+新增显式原地接口 `Pipeline::apply_in_place`、`Image::apply_filter_in_place` 和
+`Image::apply_pipeline_in_place`。它们会修改 `Image::from_bytes` 所包装的调用方缓冲；
+需要保留源数据时请先 `copy()`，或继续使用普通 `Pipeline::apply`。点运算和翻转直接
+写回，邻域运算使用一次临时结果。
+
+新增 MoonAV1 AVIF 动画接口 `avif_decode_animation`、`AvifAnimation` 的帧数、帧号/时间戳
+选帧与总时长 API，以及单帧便捷入口 `avif_decode_animation_frame`。`avif_decode(bytes)`
+继续返回主图 RGBA8；无效、不支持或超过资源限制的输入返回 `None`。时间戳选帧拒绝非正
+帧时长、总时长溢出和帧终点溢出。Web `apply_pipeline` 导出普通管线路径供基准对照，
+Playground 继续使用 `apply_pipeline_in_place`。
+
+### English
+
+Ordinary `Pipeline::apply` still returns a new image and leaves the source
+unchanged, but now copies one working buffer, mutates point/flip buffers and
+rebinds neighborhood results directly to a new `Image` without copying them
+back. Empty, point-only, neighborhood-heavy and mixed pipelines remain
+byte-identical to the old implementation; call sites do not need to change.
+
+The new explicit in-place APIs `Pipeline::apply_in_place`,
+`Image::apply_filter_in_place` and `Image::apply_pipeline_in_place` mutate the
+caller-owned buffer wrapped by `Image::from_bytes`. Call `copy()` first or keep
+using ordinary `Pipeline::apply` when the source must be preserved. Point
+operations and flips write directly; neighborhood operations use one temporary
+result.
+
+MoonAV1 adds `avif_decode_animation`, `AvifAnimation` frame-count, frame/time
+selection and duration APIs, plus the `avif_decode_animation_frame` convenience
+entry point. `avif_decode(bytes)` still returns the primary image as RGBA8;
+invalid, unsupported or resource-limited input returns `None`. Timestamp selection
+rejects nonpositive frame durations, total-duration overflow and frame-end
+overflow. The Web `apply_pipeline` export exposes the ordinary pipeline path for
+benchmarks; the Playground continues to use `apply_pipeline_in_place`.
+
+## 0.18.0 → 0.19.0
+
+本文保留已发布的 0.19.0 迁移记录，供从旧版本升级时参考。This section preserves
+the published 0.19.0 migration notes for older upgrades.
 
 ## 简体中文
 
